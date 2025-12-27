@@ -530,4 +530,99 @@
   .text-balance {
     text-wrap: balance;
   }
+
+  /* Micro-interaction utilities */
+  .hover-lift {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+  }
+
+  .hover-glow {
+    @apply transition-all duration-300 hover:shadow-lg hover:shadow-primary/20;
+  }
+
+  .hover-scale {
+    @apply transition-transform duration-200 hover:scale-105 active:scale-95;
+  }
+
+  .hover-scale-sm {
+    @apply transition-transform duration-200 hover:scale-102 active:scale-98;
+  }
+
+  .press-effect {
+    @apply transition-transform duration-150 active:scale-95;
+  }
+
+  .icon-hover {
+    @apply transition-all duration-200 hover:scale-110 hover:text-primary;
+  }
+
+  .link-underline {
+    @apply relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-primary after:transition-all after:duration-300 hover:after:w-full;
+  }
+
+  .card-shine {
+    @apply relative overflow-hidden;
+  }
+
+  .card-shine::before {
+    content: '';
+    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700;
+  }
+
+  .card-shine:hover::before {
+    @apply translate-x-full;
+  }
+
+  .border-glow {
+    @apply transition-all duration-300 hover:border-primary/50 hover:shadow-[0_0_15px_rgba(0,245,255,0.15)];
+  }
+
+  .group-hover-lift {
+    @apply transition-transform duration-300 group-hover:-translate-y-1;
+  }
+
+  .group-hover-scale {
+    @apply transition-transform duration-300 group-hover:scale-110;
+  }
+
+  /* Focus ring animation */
+  .focus-ring-animate {
+    @apply focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-background transition-shadow duration-200;
+  }
+
+  /* Ripple effect base */
+  .ripple-effect {
+    @apply relative overflow-hidden;
+  }
+
+  /* Floating animation */
+  .float-subtle {
+    animation: float-subtle 4s ease-in-out infinite;
+  }
+
+  @keyframes float-subtle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* Pulse glow */
+  .pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 5px hsl(var(--primary) / 0.3); }
+    50% { box-shadow: 0 0 20px hsl(var(--primary) / 0.5); }
+  }
+
+  /* Scale on hover with spring */
+  .scale-102 {
+    --tw-scale-x: 1.02;
+    --tw-scale-y: 1.02;
+  }
+
+  .scale-98 {
+    --tw-scale-x: 0.98;
+    --tw-scale-y: 0.98;
+  }
 }
