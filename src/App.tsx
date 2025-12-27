@@ -2,9 +2,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
+import { AnimatePresence } from "framer-motion";
 import { AuthProvider } from "./contexts/AuthContext";
+import PageTransition from "./components/PageTransition";
 import Index from "./pages/Index";
 import About from "./pages/About";
 import Courses from "./pages/Courses";
@@ -24,6 +26,31 @@ import AIChatBot from "./components/AIChatBot";
 
 const queryClient = new QueryClient();
 
+const AnimatedRoutes = () => {
+  const location = useLocation();
+  
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<PageTransition><Index /></PageTransition>} />
+        <Route path="/about" element={<PageTransition><About /></PageTransition>} />
+        <Route path="/courses" element={<PageTransition><Courses /></PageTransition>} />
+        <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
+        <Route path="/centers" element={<PageTransition><Centers /></PageTransition>} />
+        <Route path="/franchise" element={<PageTransition><Franchise /></PageTransition>} />
+        <Route path="/gallery" element={<PageTransition><Gallery /></PageTransition>} />
+        <Route path="/enquiry" element={<PageTransition><Enquiry /></PageTransition>} />
+        <Route path="/verify" element={<PageTransition><Verify /></PageTransition>} />
+        <Route path="/auth" element={<PageTransition><Auth /></PageTransition>} />
+        <Route path="/visitor/dashboard" element={<PageTransition><VisitorDashboard /></PageTransition>} />
+        <Route path="/visitor/profile" element={<PageTransition><VisitorProfile /></PageTransition>} />
+        <Route path="/admission" element={<PageTransition><StudentAdmission /></PageTransition>} />
+        <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+      </Routes>
+    </AnimatePresence>
+  );
+};
+
 const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
@@ -32,23 +59,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/courses" element={<Courses />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/centers" element={<Centers />} />
-              <Route path="/franchise" element={<Franchise />} />
-              <Route path="/gallery" element={<Gallery />} />
-              <Route path="/enquiry" element={<Enquiry />} />
-              <Route path="/verify" element={<Verify />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/visitor/dashboard" element={<VisitorDashboard />} />
-              <Route path="/visitor/profile" element={<VisitorProfile />} />
-              <Route path="/admission" element={<StudentAdmission />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <AnimatedRoutes />
             <AIChatBot />
             <WhatsAppButton />
           </BrowserRouter>
