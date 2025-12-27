@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Helmet } from "react-helmet-async";
@@ -82,6 +82,9 @@ interface Franchise {
 
 const StudentAdmission = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const preselectedCourseId = searchParams.get('course');
+  
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [franchises, setFranchises] = useState<Franchise[]>([]);
@@ -146,6 +149,16 @@ const StudentAdmission = () => {
     
     remarks: "",
   });
+
+  // Pre-select course from URL params
+  useEffect(() => {
+    if (preselectedCourseId) {
+      const courseId = parseInt(preselectedCourseId);
+      if (!isNaN(courseId) && allCourses.find(c => c.id === courseId)) {
+        setSelectedCourses([courseId]);
+      }
+    }
+  }, [preselectedCourseId]);
 
   // Fetch approved franchises
   useEffect(() => {
