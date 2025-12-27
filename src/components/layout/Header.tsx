@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, ChevronDown, Phone, Mail, User, LogOut } from "lucide-react";
+import { Menu, X, ChevronDown, Phone, Mail, User, LogOut, Shield, FileText, HelpCircle, MoreHorizontal } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import logo from "@/assets/tncs-logo.jpg";
 import {
@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -21,8 +22,14 @@ const navLinks = [
   { name: "Centers", path: "/centers" },
   { name: "Gallery", path: "/gallery" },
   { name: "Contact", path: "/contact" },
-  { name: "Enquire", path: "/enquiry" },
-  { name: "Franchise", path: "/franchise" },
+];
+
+const moreLinks = [
+  { name: "Enquire Now", path: "/enquiry", icon: HelpCircle },
+  { name: "Franchise", path: "/franchise", icon: FileText },
+  { name: "Verify Certificate", path: "/verify", icon: Shield },
+  { name: "Privacy Policy", path: "/privacy", icon: Shield },
+  { name: "Terms of Service", path: "/terms", icon: FileText },
 ];
 
 const Header = () => {
@@ -95,7 +102,35 @@ const Header = () => {
                   {link.name}
                 </Link>
               ))}
-              
+
+              {/* More Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger className="px-4 py-2 rounded-lg font-medium transition-all duration-300 text-muted-foreground hover:text-foreground hover:bg-muted/50 outline-none flex items-center gap-1">
+                  More
+                  <ChevronDown className="w-4 h-4" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuLabel className="text-xs text-muted-foreground">Quick Links</DropdownMenuLabel>
+                  {moreLinks.slice(0, 3).map((link) => (
+                    <DropdownMenuItem key={link.path} asChild>
+                      <Link to={link.path} className="flex items-center gap-2 cursor-pointer">
+                        <link.icon className="w-4 h-4 text-primary" />
+                        {link.name}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-xs text-muted-foreground">Legal</DropdownMenuLabel>
+                  {moreLinks.slice(3).map((link) => (
+                    <DropdownMenuItem key={link.path} asChild>
+                      <Link to={link.path} className="flex items-center gap-2 cursor-pointer">
+                        <link.icon className="w-4 h-4 text-muted-foreground" />
+                        {link.name}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
               {/* Login/User Dropdown */}
               {user ? (
                 <DropdownMenu>
@@ -169,7 +204,26 @@ const Header = () => {
                   {link.name}
                 </Link>
               ))}
-              
+
+              {/* More Links Section */}
+              <div className="pt-2 border-t border-border/30">
+                <p className="px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">More</p>
+                {moreLinks.map((link) => (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all ${
+                      location.pathname === link.path
+                        ? "text-primary bg-primary/10"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    <link.icon className="w-5 h-5" />
+                    {link.name}
+                  </Link>
+                ))}
+              </div>
               {/* Auth Link in Mobile Menu */}
               {user ? (
                 <>
