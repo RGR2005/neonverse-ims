@@ -82,47 +82,137 @@ export type Database = {
       }
       franchise_applications: {
         Row: {
+          address: string
+          address_proof_url: string | null
+          admin_notes: string | null
           city: string
+          classroom_capacity: number | null
+          classroom_photo_url: string | null
+          computer_count: number
+          computer_specs: Json | null
+          country: string | null
+          courses: Json | null
           created_at: string | null
+          designation: string | null
+          detected_address: string | null
+          dob: string | null
           email: string
-          experience: string | null
+          facilities: Json | null
+          floor_area: number | null
+          google_maps_link: string | null
           id: string
-          investment_range: string | null
-          message: string | null
-          name: string
-          phone: string
+          id_proof_url: string | null
+          institute_photo_url: string | null
+          institution_name: string
+          internet_speed: number | null
+          internet_type: string | null
+          latitude: number | null
+          location_accuracy: number | null
+          longitude: number | null
+          mobile: string
+          network_setup: string | null
+          operational_since: number | null
+          owner_name: string
+          owner_photo_url: string | null
+          owner_signature_url: string | null
+          ownership_type: string | null
+          pincode: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          staff_count: number | null
           state: string
           status: string | null
+          taluka: string | null
           updated_at: string | null
           user_id: string | null
         }
         Insert: {
+          address: string
+          address_proof_url?: string | null
+          admin_notes?: string | null
           city: string
+          classroom_capacity?: number | null
+          classroom_photo_url?: string | null
+          computer_count?: number
+          computer_specs?: Json | null
+          country?: string | null
+          courses?: Json | null
           created_at?: string | null
+          designation?: string | null
+          detected_address?: string | null
+          dob?: string | null
           email: string
-          experience?: string | null
+          facilities?: Json | null
+          floor_area?: number | null
+          google_maps_link?: string | null
           id?: string
-          investment_range?: string | null
-          message?: string | null
-          name: string
-          phone: string
+          id_proof_url?: string | null
+          institute_photo_url?: string | null
+          institution_name: string
+          internet_speed?: number | null
+          internet_type?: string | null
+          latitude?: number | null
+          location_accuracy?: number | null
+          longitude?: number | null
+          mobile: string
+          network_setup?: string | null
+          operational_since?: number | null
+          owner_name: string
+          owner_photo_url?: string | null
+          owner_signature_url?: string | null
+          ownership_type?: string | null
+          pincode: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          staff_count?: number | null
           state: string
           status?: string | null
+          taluka?: string | null
           updated_at?: string | null
           user_id?: string | null
         }
         Update: {
+          address?: string
+          address_proof_url?: string | null
+          admin_notes?: string | null
           city?: string
+          classroom_capacity?: number | null
+          classroom_photo_url?: string | null
+          computer_count?: number
+          computer_specs?: Json | null
+          country?: string | null
+          courses?: Json | null
           created_at?: string | null
+          designation?: string | null
+          detected_address?: string | null
+          dob?: string | null
           email?: string
-          experience?: string | null
+          facilities?: Json | null
+          floor_area?: number | null
+          google_maps_link?: string | null
           id?: string
-          investment_range?: string | null
-          message?: string | null
-          name?: string
-          phone?: string
+          id_proof_url?: string | null
+          institute_photo_url?: string | null
+          institution_name?: string
+          internet_speed?: number | null
+          internet_type?: string | null
+          latitude?: number | null
+          location_accuracy?: number | null
+          longitude?: number | null
+          mobile?: string
+          network_setup?: string | null
+          operational_since?: number | null
+          owner_name?: string
+          owner_photo_url?: string | null
+          owner_signature_url?: string | null
+          ownership_type?: string | null
+          pincode?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          staff_count?: number | null
           state?: string
           status?: string | null
+          taluka?: string | null
           updated_at?: string | null
           user_id?: string | null
         }

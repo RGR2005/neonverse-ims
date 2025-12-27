@@ -17,177 +17,189 @@ import {
   Loader2,
   Navigation,
   Camera,
-  X
+  X,
+  Monitor,
+  Wifi,
+  BookOpen,
+  Shield,
+  Users,
+  MapPinned,
+  ExternalLink
 } from "lucide-react";
 import { toast } from "sonner";
 import { createWorker } from "tesseract.js";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Progress } from "@/components/ui/progress";
+
+// Indian states
+const indianStates = [
+  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
+  "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
+  "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram",
+  "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
+  "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
+  "Delhi", "Jammu and Kashmir", "Ladakh", "Puducherry"
+];
+
+// Facilities options
+const facilitiesOptions = [
+  { value: "ups", label: "UPS/Power Backup" },
+  { value: "ac", label: "Air Conditioning" },
+  { value: "cctv", label: "CCTV Camera" },
+  { value: "biometric", label: "Biometric Attendance" },
+  { value: "projector", label: "Projector" },
+  { value: "printer", label: "Printer" },
+  { value: "webcam", label: "Webcam" },
+  { value: "headphones", label: "Headphones" },
+  { value: "water", label: "Drinking Water" },
+  { value: "restroom", label: "Clean Restrooms" },
+  { value: "waiting", label: "Waiting Area" },
+  { value: "parking", label: "Parking" },
+];
+
+// Courses options
+const coursesOptions = [
+  { value: "basic", label: "Basic Computer Course" },
+  { value: "dca", label: "DCA (Diploma in Computer Application)" },
+  { value: "adca", label: "ADCA (Advanced DCA)" },
+  { value: "tally", label: "Tally/Accounting" },
+  { value: "programming", label: "Programming" },
+  { value: "webdev", label: "Web Development" },
+  { value: "graphic", label: "Graphic Design" },
+  { value: "dataentry", label: "Data Entry" },
+  { value: "msoffice", label: "MS Office" },
+  { value: "typing", label: "Typing" },
+];
 
 // Step configuration
 const steps = [
-  { id: 1, title: "Personal Details", icon: User },
-  { id: 2, title: "Aadhar Verification", icon: CreditCard },
-  { id: 3, title: "Contact Info", icon: Phone },
-  { id: 4, title: "Location", icon: MapPin },
-  { id: 5, title: "Center Details", icon: Building2 },
-  { id: 6, title: "Business Info", icon: Briefcase },
+  { id: 1, title: "Institution", icon: Building2 },
+  { id: 2, title: "Contact", icon: Phone },
+  { id: 3, title: "Address", icon: MapPin },
+  { id: 4, title: "GPS Location", icon: MapPinned },
+  { id: 5, title: "Infrastructure", icon: Monitor },
+  { id: 6, title: "Courses", icon: BookOpen },
   { id: 7, title: "Documents", icon: FileText },
-  { id: 8, title: "Review & Submit", icon: CheckCircle },
+  { id: 8, title: "Review", icon: CheckCircle },
 ];
 
 interface FormData {
-  // Personal Details
-  fullName: string;
-  fatherName: string;
+  // Institution Details
+  institutionName: string;
+  ownerName: string;
+  designation: string;
   dob: string;
-  gender: string;
-  qualification: string;
-  
-  // Aadhar Verification
-  aadharNumber: string;
-  aadharName: string;
-  aadharDob: string;
-  aadharAddress: string;
-  aadharImage: File | null;
   
   // Contact Info
   email: string;
-  phone: string;
-  altPhone: string;
-  whatsapp: string;
+  mobile: string;
   
-  // Location
-  latitude: string;
-  longitude: string;
+  // Address Details
   address: string;
   city: string;
-  district: string;
-  state: string;
+  taluka: string;
   pincode: string;
+  state: string;
+  country: string;
   
-  // Center Details
-  centerName: string;
-  centerType: string;
-  spaceArea: string;
-  computerCount: string;
-  hasInternet: string;
-  hasProjector: string;
+  // GPS Location
+  latitude: string;
+  longitude: string;
+  locationAccuracy: number | null;
+  detectedAddress: string;
+  googleMapsLink: string;
   
-  // Business Info
-  experience: string;
-  currentOccupation: string;
-  investmentCapacity: string;
-  expectedStudents: string;
+  // Infrastructure
+  computerCount: number;
+  staffCount: number;
+  classroomCapacity: number;
+  floorArea: number;
+  internetSpeed: number;
+  operationalSince: number;
+  internetType: string;
+  networkSetup: string;
+  ownershipType: string;
+  facilities: string[];
+  computerSpecs: {
+    os: string;
+    ram: string;
+    processor: string;
+    monitorType: string;
+    storageType: string;
+  }[];
+  
+  // Courses
+  courses: string[];
   
   // Documents
-  photo: File | null;
-  panCard: File | null;
+  institutePhoto: File | null;
+  classroomPhoto: File | null;
+  idProof: File | null;
   addressProof: File | null;
-  qualificationCert: File | null;
+  ownerPhoto: File | null;
+  ownerSignature: File | null;
   
   // Terms
   agreeTerms: boolean;
-  agreePrivacy: boolean;
 }
 
 const initialFormData: FormData = {
-  fullName: "",
-  fatherName: "",
+  institutionName: "",
+  ownerName: "",
+  designation: "",
   dob: "",
-  gender: "",
-  qualification: "",
-  aadharNumber: "",
-  aadharName: "",
-  aadharDob: "",
-  aadharAddress: "",
-  aadharImage: null,
   email: "",
-  phone: "",
-  altPhone: "",
-  whatsapp: "",
-  latitude: "",
-  longitude: "",
+  mobile: "",
   address: "",
   city: "",
-  district: "",
-  state: "",
+  taluka: "",
   pincode: "",
-  centerName: "",
-  centerType: "",
-  spaceArea: "",
-  computerCount: "",
-  hasInternet: "",
-  hasProjector: "",
-  experience: "",
-  currentOccupation: "",
-  investmentCapacity: "",
-  expectedStudents: "",
-  photo: null,
-  panCard: null,
+  state: "",
+  country: "India",
+  latitude: "",
+  longitude: "",
+  locationAccuracy: null,
+  detectedAddress: "",
+  googleMapsLink: "",
+  computerCount: 5,
+  staffCount: 2,
+  classroomCapacity: 20,
+  floorArea: 200,
+  internetSpeed: 10,
+  operationalSince: new Date().getFullYear(),
+  internetType: "",
+  networkSetup: "",
+  ownershipType: "",
+  facilities: [],
+  computerSpecs: [{
+    os: "Windows 10",
+    ram: "8GB",
+    processor: "Intel i3",
+    monitorType: "LED",
+    storageType: "SSD"
+  }],
+  courses: [],
+  institutePhoto: null,
+  classroomPhoto: null,
+  idProof: null,
   addressProof: null,
-  qualificationCert: null,
+  ownerPhoto: null,
+  ownerSignature: null,
   agreeTerms: false,
-  agreePrivacy: false,
 };
 
 const Franchise = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<FormData>(initialFormData);
-  const [isOcrProcessing, setIsOcrProcessing] = useState(false);
   const [isGpsLoading, setIsGpsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const { user } = useAuth();
 
-  const updateFormData = (field: keyof FormData, value: any) => {
+  const updateFormData = <K extends keyof FormData>(field: K, value: FormData[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
-
-  // Aadhar OCR Processing
-  const processAadharImage = useCallback(async (file: File) => {
-    setIsOcrProcessing(true);
-    updateFormData("aadharImage", file);
-
-    try {
-      const worker = await createWorker('eng');
-      const imageUrl = URL.createObjectURL(file);
-      const { data: { text } } = await worker.recognize(imageUrl);
-      await worker.terminate();
-      URL.revokeObjectURL(imageUrl);
-
-      // Extract Aadhar number (12 digits pattern)
-      const aadharMatch = text.match(/\d{4}\s?\d{4}\s?\d{4}/);
-      if (aadharMatch) {
-        updateFormData("aadharNumber", aadharMatch[0].replace(/\s/g, ""));
-      }
-
-      // Extract DOB (DD/MM/YYYY or DD-MM-YYYY pattern)
-      const dobMatch = text.match(/\b(\d{2}[\/\-]\d{2}[\/\-]\d{4})\b/);
-      if (dobMatch) {
-        updateFormData("aadharDob", dobMatch[1]);
-      }
-
-      // Extract name (usually after "Name:" or before DOB)
-      const nameMatch = text.match(/(?:Name[:\s]*)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)/);
-      if (nameMatch) {
-        updateFormData("aadharName", nameMatch[1].trim());
-      }
-
-      // Extract address (multi-line text after address indicators)
-      const addressLines = text.split('\n').filter(line => 
-        line.length > 10 && !line.match(/\d{4}\s?\d{4}\s?\d{4}/) && 
-        !line.match(/DOB|Date|Birth|Year|Government|India|UID/i)
-      );
-      if (addressLines.length > 0) {
-        updateFormData("aadharAddress", addressLines.slice(0, 3).join(", ").trim());
-      }
-
-      toast.success("Aadhar details extracted successfully!");
-    } catch (error) {
-      console.error("OCR Error:", error);
-      toast.error("Failed to extract Aadhar details. Please enter manually.");
-    } finally {
-      setIsOcrProcessing(false);
-    }
-  }, []);
 
   // GPS Location Capture
   const captureGpsLocation = useCallback(async () => {
@@ -200,11 +212,12 @@ const Franchise = () => {
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
-        const { latitude, longitude } = position.coords;
+        const { latitude, longitude, accuracy } = position.coords;
         updateFormData("latitude", latitude.toString());
         updateFormData("longitude", longitude.toString());
+        updateFormData("locationAccuracy", Math.round(accuracy));
+        updateFormData("googleMapsLink", `https://www.google.com/maps?q=${latitude},${longitude}`);
 
-        // Reverse geocoding using OpenStreetMap Nominatim
         try {
           const response = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`
@@ -213,9 +226,9 @@ const Franchise = () => {
 
           if (data.address) {
             const addr = data.address;
-            updateFormData("address", data.display_name?.split(",").slice(0, 3).join(",") || "");
+            updateFormData("detectedAddress", data.display_name || "");
             updateFormData("city", addr.city || addr.town || addr.village || addr.suburb || "");
-            updateFormData("district", addr.county || addr.state_district || "");
+            updateFormData("taluka", addr.county || addr.state_district || "");
             updateFormData("state", addr.state || "");
             updateFormData("pincode", addr.postcode || "");
           }
@@ -223,7 +236,7 @@ const Franchise = () => {
           toast.success("Location captured successfully!");
         } catch (error) {
           console.error("Geocoding error:", error);
-          toast.info("Location coordinates captured. Please enter address manually.");
+          toast.info("Coordinates captured. Please verify address details.");
         }
 
         setIsGpsLoading(false);
@@ -233,59 +246,105 @@ const Franchise = () => {
         toast.error("Failed to get location. Please enable GPS and try again.");
         setIsGpsLoading(false);
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   }, []);
 
-  const handleFileUpload = (field: keyof FormData, file: File | null) => {
+  // Extract from Google Maps link
+  const extractFromMapsLink = (link: string) => {
+    const patterns = [
+      /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+      /q=(-?\d+\.\d+),(-?\d+\.\d+)/,
+      /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/
+    ];
+    
+    for (const pattern of patterns) {
+      const match = link.match(pattern);
+      if (match) {
+        updateFormData("latitude", match[1]);
+        updateFormData("longitude", match[2]);
+        updateFormData("googleMapsLink", link);
+        toast.success("Coordinates extracted from link!");
+        return;
+      }
+    }
+    toast.error("Could not extract coordinates from the link");
+  };
+
+  const handleFileUpload = async (field: keyof FormData, file: File | null) => {
     if (file && file.size > 5 * 1024 * 1024) {
       toast.error("File size must be less than 5MB");
       return;
     }
-    updateFormData(field, file);
+    updateFormData(field, file as any);
+  };
+
+  const uploadFile = async (file: File, path: string): Promise<string | null> => {
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+    const filePath = `${path}/${fileName}`;
+
+    const { error } = await supabase.storage
+      .from('franchise-documents')
+      .upload(filePath, file);
+
+    if (error) {
+      console.error('Upload error:', error);
+      return null;
+    }
+
+    const { data } = supabase.storage
+      .from('franchise-documents')
+      .getPublicUrl(filePath);
+
+    return data.publicUrl;
   };
 
   const validateStep = (): boolean => {
     switch (currentStep) {
       case 1:
-        if (!formData.fullName || !formData.dob || !formData.gender) {
-          toast.error("Please fill all required fields");
+        if (!formData.institutionName || !formData.ownerName) {
+          toast.error("Please fill institution and owner name");
           return false;
         }
         break;
       case 2:
-        if (!formData.aadharNumber || formData.aadharNumber.length !== 12) {
-          toast.error("Please enter valid 12-digit Aadhar number");
+        if (!formData.email || !formData.mobile) {
+          toast.error("Please fill email and mobile number");
+          return false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+          toast.error("Please enter a valid email address");
           return false;
         }
         break;
       case 3:
-        if (!formData.email || !formData.phone) {
-          toast.error("Please fill email and phone number");
-          return false;
-        }
-        break;
-      case 4:
-        if (!formData.address || !formData.city || !formData.state) {
-          toast.error("Please fill location details");
+        if (!formData.address || !formData.city || !formData.state || !formData.pincode) {
+          toast.error("Please fill all required address fields");
           return false;
         }
         break;
       case 5:
-        if (!formData.centerName || !formData.centerType) {
-          toast.error("Please fill center details");
+        if (formData.computerCount < 1) {
+          toast.error("Minimum 1 computer is required");
           return false;
         }
         break;
       case 6:
-        if (!formData.investmentCapacity) {
-          toast.error("Please select investment capacity");
+        if (formData.courses.length === 0) {
+          toast.error("Please select at least one course");
+          return false;
+        }
+        break;
+      case 7:
+        if (!formData.institutePhoto || !formData.idProof) {
+          toast.error("Please upload required documents (Institute Photo & ID Proof)");
           return false;
         }
         break;
       case 8:
-        if (!formData.agreeTerms || !formData.agreePrivacy) {
-          toast.error("Please agree to terms and privacy policy");
+        if (!formData.agreeTerms) {
+          toast.error("Please agree to terms and conditions");
           return false;
         }
         break;
@@ -311,43 +370,113 @@ const Franchise = () => {
     if (!validateStep()) return;
 
     setIsSubmitting(true);
-    // Simulate submission
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    toast.success("Franchise application submitted successfully! We'll contact you soon.");
-    setFormData(initialFormData);
-    setCurrentStep(1);
-    setIsSubmitting(false);
+    setUploadProgress(10);
+
+    try {
+      // Upload files
+      const fileFields = [
+        { field: 'institutePhoto', path: 'institute-photos' },
+        { field: 'classroomPhoto', path: 'classroom-photos' },
+        { field: 'idProof', path: 'id-proofs' },
+        { field: 'addressProof', path: 'address-proofs' },
+        { field: 'ownerPhoto', path: 'owner-photos' },
+        { field: 'ownerSignature', path: 'signatures' },
+      ];
+
+      const uploadedUrls: Record<string, string | null> = {};
+      
+      for (let i = 0; i < fileFields.length; i++) {
+        const { field, path } = fileFields[i];
+        const file = formData[field as keyof FormData] as File | null;
+        if (file) {
+          uploadedUrls[field] = await uploadFile(file, path);
+        }
+        setUploadProgress(10 + ((i + 1) / fileFields.length) * 50);
+      }
+
+      setUploadProgress(70);
+
+      // Submit to database
+      const { error } = await supabase
+        .from('franchise_applications')
+        .insert({
+          user_id: user?.id || null,
+          institution_name: formData.institutionName,
+          owner_name: formData.ownerName,
+          designation: formData.designation || null,
+          dob: formData.dob || null,
+          email: formData.email,
+          mobile: formData.mobile,
+          address: formData.address,
+          city: formData.city,
+          taluka: formData.taluka || null,
+          pincode: formData.pincode,
+          state: formData.state,
+          country: formData.country,
+          latitude: formData.latitude ? parseFloat(formData.latitude) : null,
+          longitude: formData.longitude ? parseFloat(formData.longitude) : null,
+          location_accuracy: formData.locationAccuracy,
+          detected_address: formData.detectedAddress || null,
+          google_maps_link: formData.googleMapsLink || null,
+          computer_count: formData.computerCount,
+          staff_count: formData.staffCount || null,
+          classroom_capacity: formData.classroomCapacity || null,
+          floor_area: formData.floorArea || null,
+          internet_speed: formData.internetSpeed || null,
+          operational_since: formData.operationalSince || null,
+          internet_type: formData.internetType || null,
+          network_setup: formData.networkSetup || null,
+          ownership_type: formData.ownershipType || null,
+          facilities: formData.facilities,
+          computer_specs: formData.computerSpecs,
+          courses: formData.courses,
+          institute_photo_url: uploadedUrls.institutePhoto || null,
+          classroom_photo_url: uploadedUrls.classroomPhoto || null,
+          id_proof_url: uploadedUrls.idProof || null,
+          address_proof_url: uploadedUrls.addressProof || null,
+          owner_photo_url: uploadedUrls.ownerPhoto || null,
+          owner_signature_url: uploadedUrls.ownerSignature || null,
+          status: 'pending'
+        });
+
+      setUploadProgress(100);
+
+      if (error) throw error;
+
+      toast.success("Application submitted successfully! We'll contact you within 48 hours.");
+      setFormData(initialFormData);
+      setCurrentStep(1);
+    } catch (error) {
+      console.error('Submission error:', error);
+      toast.error("Failed to submit application. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+      setUploadProgress(0);
+    }
   };
 
   const renderStepContent = () => {
     switch (currentStep) {
       case 1:
-        return <PersonalDetailsStep formData={formData} updateFormData={updateFormData} />;
+        return <InstitutionStep formData={formData} updateFormData={updateFormData} />;
       case 2:
-        return (
-          <AadharVerificationStep
-            formData={formData}
-            updateFormData={updateFormData}
-            processAadharImage={processAadharImage}
-            isOcrProcessing={isOcrProcessing}
-            fileInputRef={fileInputRef}
-          />
-        );
+        return <ContactStep formData={formData} updateFormData={updateFormData} />;
       case 3:
-        return <ContactInfoStep formData={formData} updateFormData={updateFormData} />;
+        return <AddressStep formData={formData} updateFormData={updateFormData} />;
       case 4:
         return (
-          <LocationStep
+          <GPSLocationStep
             formData={formData}
             updateFormData={updateFormData}
             captureGpsLocation={captureGpsLocation}
+            extractFromMapsLink={extractFromMapsLink}
             isGpsLoading={isGpsLoading}
           />
         );
       case 5:
-        return <CenterDetailsStep formData={formData} updateFormData={updateFormData} />;
+        return <InfrastructureStep formData={formData} updateFormData={updateFormData} />;
       case 6:
-        return <BusinessInfoStep formData={formData} updateFormData={updateFormData} />;
+        return <CoursesStep formData={formData} updateFormData={updateFormData} />;
       case 7:
         return <DocumentsStep formData={formData} handleFileUpload={handleFileUpload} />;
       case 8:
@@ -360,8 +489,8 @@ const Franchise = () => {
   return (
     <>
       <Helmet>
-        <title>Franchise Registration - TNCS Computer Education | Start Your Own Center</title>
-        <meta name="description" content="Apply for TNCS Computer Education franchise. Start your own computer training center with our proven business model and comprehensive support." />
+        <title>Franchise Application - TNCS Computer Education | Start Your Own Center</title>
+        <meta name="description" content="Apply for TNCS Computer Education franchise. Complete our comprehensive application form to start your own computer training center." />
       </Helmet>
 
       <div className="min-h-screen bg-background">
@@ -369,7 +498,7 @@ const Franchise = () => {
 
         <main>
           {/* Hero Banner */}
-          <section className="pt-40 pb-12 relative overflow-hidden">
+          <section className="pt-40 pb-8 relative overflow-hidden">
             <div className="absolute inset-0 grid-bg opacity-20" />
             <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-secondary/10 rounded-full blur-3xl" />
 
@@ -377,40 +506,69 @@ const Franchise = () => {
               <div className="text-center">
                 <span className="section-badge mb-4 inline-flex">
                   <Building2 className="w-4 h-4" />
-                  Franchise Partner
+                  Franchise Partner Application
                 </span>
                 <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
                   Start Your <span className="text-gradient">TNCS Center</span>
                 </h1>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  Join India's fastest growing computer education network
+                  Complete this comprehensive application to join India's fastest growing computer education network
                 </p>
               </div>
             </div>
           </section>
 
+          {/* Requirements Cards */}
+          <section className="py-6">
+            <div className="container mx-auto px-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
+                <RequirementCard 
+                  icon={Monitor} 
+                  title="Infrastructure" 
+                  items={["5+ Computers", "200+ sq.ft", "Broadband", "UPS Backup"]} 
+                />
+                <RequirementCard 
+                  icon={Users} 
+                  title="Staff" 
+                  items={["2+ Staff", "Graduate/Diploma", "Computer Knowledge"]} 
+                />
+                <RequirementCard 
+                  icon={FileText} 
+                  title="Documents" 
+                  items={["ID Proof", "Address Proof", "Center Photos"]} 
+                />
+                <RequirementCard 
+                  icon={Shield} 
+                  title="Safety" 
+                  items={["Drinking Water", "Clean Restrooms", "Proper Ventilation"]} 
+                />
+              </div>
+            </div>
+          </section>
+
           {/* Progress Steps */}
-          <section className="py-8 bg-card/50 border-y border-border/30 overflow-x-auto">
+          <section className="py-6 bg-card/50 border-y border-border/30 overflow-x-auto">
             <div className="container mx-auto px-4">
               <div className="flex justify-center min-w-max">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 md:gap-2">
                   {steps.map((step, index) => (
                     <div key={step.id} className="flex items-center">
-                      <div
-                        className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all ${
+                      <button
+                        onClick={() => currentStep > step.id && setCurrentStep(step.id)}
+                        disabled={currentStep < step.id}
+                        className={`flex items-center gap-1.5 px-2 md:px-3 py-2 rounded-lg transition-all ${
                           currentStep === step.id
                             ? "bg-primary text-primary-foreground"
                             : currentStep > step.id
-                            ? "bg-success/20 text-success"
-                            : "bg-muted text-muted-foreground"
+                            ? "bg-success/20 text-success cursor-pointer hover:bg-success/30"
+                            : "bg-muted text-muted-foreground cursor-not-allowed"
                         }`}
                       >
                         <step.icon className="w-4 h-4" />
-                        <span className="text-sm font-medium hidden sm:inline">{step.title}</span>
-                        <span className="text-sm font-medium sm:hidden">{step.id}</span>
-                      </div>
+                        <span className="text-xs md:text-sm font-medium hidden sm:inline">{step.title}</span>
+                      </button>
                       {index < steps.length - 1 && (
-                        <div className={`w-8 h-0.5 mx-1 ${currentStep > step.id ? "bg-success" : "bg-border"}`} />
+                        <div className={`w-4 md:w-8 h-0.5 mx-0.5 md:mx-1 ${currentStep > step.id ? "bg-success" : "bg-border"}`} />
                       )}
                     </div>
                   ))}
@@ -422,30 +580,44 @@ const Franchise = () => {
           {/* Form Content */}
           <section className="py-12">
             <div className="container mx-auto px-4">
-              <div className="max-w-3xl mx-auto">
+              <div className="max-w-4xl mx-auto">
                 <div className="glass-card p-6 md:p-8">
                   {/* Step Title */}
                   <div className="mb-8">
-                    <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground flex items-center gap-3">
-                      {(() => {
-                        const StepIcon = steps[currentStep - 1].icon;
-                        return <StepIcon className="w-6 h-6 text-primary" />;
-                      })()}
-                      Step {currentStep}: {steps[currentStep - 1].title}
-                    </h2>
-                    <p className="text-muted-foreground mt-2 text-sm">
-                      Complete all required fields to proceed
-                    </p>
+                    <div className="flex items-center justify-between mb-2">
+                      <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground flex items-center gap-3">
+                        {(() => {
+                          const StepIcon = steps[currentStep - 1].icon;
+                          return <StepIcon className="w-6 h-6 text-primary" />;
+                        })()}
+                        {steps[currentStep - 1].title}
+                      </h2>
+                      <span className="text-sm text-muted-foreground">
+                        Step {currentStep} of {steps.length}
+                      </span>
+                    </div>
+                    <Progress value={(currentStep / steps.length) * 100} className="h-2" />
                   </div>
 
                   {/* Step Content */}
                   {renderStepContent()}
 
+                  {/* Upload Progress */}
+                  {isSubmitting && uploadProgress > 0 && (
+                    <div className="mt-6 p-4 bg-primary/10 rounded-xl">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-medium text-foreground">Uploading documents...</span>
+                        <span className="text-sm text-primary">{uploadProgress}%</span>
+                      </div>
+                      <Progress value={uploadProgress} className="h-2" />
+                    </div>
+                  )}
+
                   {/* Navigation Buttons */}
                   <div className="flex justify-between mt-8 pt-6 border-t border-border/50">
                     <button
                       onClick={prevStep}
-                      disabled={currentStep === 1}
+                      disabled={currentStep === 1 || isSubmitting}
                       className="btn-neon-outline flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <ArrowLeft className="w-4 h-4" />
@@ -454,7 +626,7 @@ const Franchise = () => {
 
                     {currentStep < 8 ? (
                       <button onClick={nextStep} className="btn-neon flex items-center gap-2">
-                        Next
+                        Next Step
                         <ArrowRight className="w-4 h-4" />
                       </button>
                     ) : (
@@ -489,7 +661,23 @@ const Franchise = () => {
   );
 };
 
-// Step Components
+// Requirement Card Component
+const RequirementCard = ({ icon: Icon, title, items }: { icon: any; title: string; items: string[] }) => (
+  <div className="p-4 rounded-xl bg-card/50 border border-border/50">
+    <Icon className="w-6 h-6 text-primary mb-2" />
+    <h3 className="font-semibold text-foreground text-sm mb-2">{title}</h3>
+    <ul className="text-xs text-muted-foreground space-y-1">
+      {items.map((item, i) => (
+        <li key={i} className="flex items-center gap-1">
+          <CheckCircle className="w-3 h-3 text-success" />
+          {item}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+// Input Field Component
 const InputField = ({
   label,
   required,
@@ -509,6 +697,7 @@ const InputField = ({
   </div>
 );
 
+// Select Field Component
 const SelectField = ({
   label,
   required,
@@ -537,168 +726,52 @@ const SelectField = ({
   </div>
 );
 
-const PersonalDetailsStep = ({ formData, updateFormData }: { formData: FormData; updateFormData: (field: keyof FormData, value: any) => void }) => (
+// Step 1: Institution Details
+const InstitutionStep = ({ formData, updateFormData }: { formData: FormData; updateFormData: any }) => (
   <div className="space-y-6">
     <div className="grid sm:grid-cols-2 gap-6">
       <InputField
-        label="Full Name"
+        label="Institution/Center Name"
         required
         type="text"
-        value={formData.fullName}
-        onChange={(e) => updateFormData("fullName", e.target.value)}
-        placeholder="Enter your full name"
+        value={formData.institutionName}
+        onChange={(e) => updateFormData("institutionName", e.target.value)}
+        placeholder="e.g., TNCS Computer Education Chennai"
       />
       <InputField
-        label="Father's Name"
+        label="Owner/Director Name"
+        required
         type="text"
-        value={formData.fatherName}
-        onChange={(e) => updateFormData("fatherName", e.target.value)}
-        placeholder="Enter father's name"
+        value={formData.ownerName}
+        onChange={(e) => updateFormData("ownerName", e.target.value)}
+        placeholder="Full name of owner"
       />
     </div>
-    <div className="grid sm:grid-cols-3 gap-6">
+    <div className="grid sm:grid-cols-2 gap-6">
+      <SelectField
+        label="Designation"
+        value={formData.designation}
+        onChange={(e) => updateFormData("designation", e.target.value)}
+        options={[
+          { value: "director", label: "Director" },
+          { value: "partner", label: "Partner" },
+          { value: "center_head", label: "Center Head" },
+          { value: "owner", label: "Owner" },
+          { value: "principal", label: "Principal" },
+        ]}
+      />
       <InputField
         label="Date of Birth"
-        required
         type="date"
         value={formData.dob}
         onChange={(e) => updateFormData("dob", e.target.value)}
       />
-      <SelectField
-        label="Gender"
-        required
-        value={formData.gender}
-        onChange={(e) => updateFormData("gender", e.target.value)}
-        options={[
-          { value: "male", label: "Male" },
-          { value: "female", label: "Female" },
-          { value: "other", label: "Other" },
-        ]}
-      />
-      <SelectField
-        label="Qualification"
-        value={formData.qualification}
-        onChange={(e) => updateFormData("qualification", e.target.value)}
-        options={[
-          { value: "10th", label: "10th Pass" },
-          { value: "12th", label: "12th Pass" },
-          { value: "graduate", label: "Graduate" },
-          { value: "postgraduate", label: "Post Graduate" },
-        ]}
-      />
     </div>
   </div>
 );
 
-const AadharVerificationStep = ({
-  formData,
-  updateFormData,
-  processAadharImage,
-  isOcrProcessing,
-  fileInputRef,
-}: {
-  formData: FormData;
-  updateFormData: (field: keyof FormData, value: any) => void;
-  processAadharImage: (file: File) => void;
-  isOcrProcessing: boolean;
-  fileInputRef: React.RefObject<HTMLInputElement>;
-}) => (
-  <div className="space-y-6">
-    {/* Aadhar Upload */}
-    <div className="glass-card p-6 border-dashed border-2 border-primary/30 text-center">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) processAadharImage(file);
-        }}
-      />
-      
-      {formData.aadharImage ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-center gap-2 text-success">
-            <CheckCircle className="w-5 h-5" />
-            <span>Image uploaded: {formData.aadharImage.name}</span>
-          </div>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="btn-neon-outline text-sm"
-            disabled={isOcrProcessing}
-          >
-            Upload Different Image
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
-            {isOcrProcessing ? (
-              <Loader2 className="w-8 h-8 text-primary animate-spin" />
-            ) : (
-              <Camera className="w-8 h-8 text-primary" />
-            )}
-          </div>
-          <div>
-            <h4 className="font-semibold text-foreground mb-1">Upload Aadhar Card Image</h4>
-            <p className="text-sm text-muted-foreground mb-4">
-              Upload front side of your Aadhar card for automatic data extraction
-            </p>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="btn-neon"
-              disabled={isOcrProcessing}
-            >
-              {isOcrProcessing ? "Processing..." : "Choose Image"}
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-
-    {/* Extracted/Manual Entry Fields */}
-    <div className="grid sm:grid-cols-2 gap-6">
-      <InputField
-        label="Aadhar Number"
-        required
-        type="text"
-        maxLength={12}
-        value={formData.aadharNumber}
-        onChange={(e) => updateFormData("aadharNumber", e.target.value.replace(/\D/g, ""))}
-        placeholder="Enter 12-digit Aadhar number"
-      />
-      <InputField
-        label="Name (as per Aadhar)"
-        type="text"
-        value={formData.aadharName}
-        onChange={(e) => updateFormData("aadharName", e.target.value)}
-        placeholder="Name on Aadhar card"
-      />
-    </div>
-    <div className="grid sm:grid-cols-2 gap-6">
-      <InputField
-        label="DOB (as per Aadhar)"
-        type="text"
-        value={formData.aadharDob}
-        onChange={(e) => updateFormData("aadharDob", e.target.value)}
-        placeholder="DD/MM/YYYY"
-      />
-    </div>
-    <div>
-      <label className="block text-sm font-medium text-foreground mb-2">Address (as per Aadhar)</label>
-      <textarea
-        value={formData.aadharAddress}
-        onChange={(e) => updateFormData("aadharAddress", e.target.value)}
-        rows={3}
-        className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors resize-none"
-        placeholder="Address on Aadhar card"
-      />
-    </div>
-  </div>
-);
-
-const ContactInfoStep = ({ formData, updateFormData }: { formData: FormData; updateFormData: (field: keyof FormData, value: any) => void }) => (
+// Step 2: Contact Information
+const ContactStep = ({ formData, updateFormData }: { formData: FormData; updateFormData: any }) => (
   <div className="space-y-6">
     <div className="grid sm:grid-cols-2 gap-6">
       <InputField
@@ -710,72 +783,20 @@ const ContactInfoStep = ({ formData, updateFormData }: { formData: FormData; upd
         placeholder="your@email.com"
       />
       <InputField
-        label="Phone Number"
+        label="Mobile Number"
         required
         type="tel"
-        value={formData.phone}
-        onChange={(e) => updateFormData("phone", e.target.value)}
-        placeholder="+91 98765 43210"
-      />
-    </div>
-    <div className="grid sm:grid-cols-2 gap-6">
-      <InputField
-        label="Alternate Phone"
-        type="tel"
-        value={formData.altPhone}
-        onChange={(e) => updateFormData("altPhone", e.target.value)}
-        placeholder="+91 98765 43211"
-      />
-      <InputField
-        label="WhatsApp Number"
-        type="tel"
-        value={formData.whatsapp}
-        onChange={(e) => updateFormData("whatsapp", e.target.value)}
+        value={formData.mobile}
+        onChange={(e) => updateFormData("mobile", e.target.value)}
         placeholder="+91 98765 43210"
       />
     </div>
   </div>
 );
 
-const LocationStep = ({
-  formData,
-  updateFormData,
-  captureGpsLocation,
-  isGpsLoading,
-}: {
-  formData: FormData;
-  updateFormData: (field: keyof FormData, value: any) => void;
-  captureGpsLocation: () => void;
-  isGpsLoading: boolean;
-}) => (
+// Step 3: Address Details
+const AddressStep = ({ formData, updateFormData }: { formData: FormData; updateFormData: any }) => (
   <div className="space-y-6">
-    {/* GPS Capture Button */}
-    <div className="glass-card p-6 text-center">
-      <button
-        onClick={captureGpsLocation}
-        disabled={isGpsLoading}
-        className="btn-neon flex items-center gap-2 mx-auto"
-      >
-        {isGpsLoading ? (
-          <>
-            <Loader2 className="w-5 h-5 animate-spin" />
-            Getting Location...
-          </>
-        ) : (
-          <>
-            <Navigation className="w-5 h-5" />
-            Capture Current Location
-          </>
-        )}
-      </button>
-      {formData.latitude && formData.longitude && (
-        <p className="text-sm text-success mt-3">
-          Location captured: {formData.latitude}, {formData.longitude}
-        </p>
-      )}
-    </div>
-
-    {/* Address Fields */}
     <div>
       <label className="block text-sm font-medium text-foreground mb-2">
         Full Address <span className="text-destructive">*</span>
@@ -785,10 +806,9 @@ const LocationStep = ({
         onChange={(e) => updateFormData("address", e.target.value)}
         rows={3}
         className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors resize-none"
-        placeholder="Enter complete address"
+        placeholder="Complete street address"
       />
     </div>
-
     <div className="grid sm:grid-cols-2 gap-6">
       <InputField
         label="City"
@@ -799,156 +819,353 @@ const LocationStep = ({
         placeholder="City name"
       />
       <InputField
-        label="District"
+        label="Taluka/District"
         type="text"
-        value={formData.district}
-        onChange={(e) => updateFormData("district", e.target.value)}
+        value={formData.taluka}
+        onChange={(e) => updateFormData("taluka", e.target.value)}
         placeholder="District name"
       />
     </div>
-    <div className="grid sm:grid-cols-2 gap-6">
-      <InputField
-        label="State"
-        required
-        type="text"
-        value={formData.state}
-        onChange={(e) => updateFormData("state", e.target.value)}
-        placeholder="State name"
-      />
+    <div className="grid sm:grid-cols-3 gap-6">
       <InputField
         label="PIN Code"
+        required
         type="text"
         maxLength={6}
         value={formData.pincode}
         onChange={(e) => updateFormData("pincode", e.target.value.replace(/\D/g, ""))}
-        placeholder="6-digit PIN code"
+        placeholder="6-digit PIN"
+      />
+      <SelectField
+        label="State"
+        required
+        value={formData.state}
+        onChange={(e) => updateFormData("state", e.target.value)}
+        options={indianStates.map(s => ({ value: s, label: s }))}
+      />
+      <InputField
+        label="Country"
+        type="text"
+        value={formData.country}
+        onChange={(e) => updateFormData("country", e.target.value)}
+        placeholder="India"
       />
     </div>
   </div>
 );
 
-const CenterDetailsStep = ({ formData, updateFormData }: { formData: FormData; updateFormData: (field: keyof FormData, value: any) => void }) => (
+// Step 4: GPS Location
+const GPSLocationStep = ({
+  formData,
+  updateFormData,
+  captureGpsLocation,
+  extractFromMapsLink,
+  isGpsLoading,
+}: {
+  formData: FormData;
+  updateFormData: any;
+  captureGpsLocation: () => void;
+  extractFromMapsLink: (link: string) => void;
+  isGpsLoading: boolean;
+}) => {
+  const [mapsLinkInput, setMapsLinkInput] = useState("");
+
+  return (
+    <div className="space-y-6">
+      {/* GPS Capture */}
+      <div className="glass-card p-6">
+        <div className="text-center mb-6">
+          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+            <MapPinned className="w-8 h-8 text-primary" />
+          </div>
+          <h3 className="font-semibold text-foreground mb-2">Capture Center Location</h3>
+          <p className="text-sm text-muted-foreground">
+            We need your center's GPS coordinates for verification
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-4">
+          {/* Method 1: Auto GPS */}
+          <button
+            onClick={captureGpsLocation}
+            disabled={isGpsLoading}
+            className="p-4 rounded-xl border-2 border-dashed border-primary/30 hover:border-primary/60 transition-colors text-center"
+          >
+            {isGpsLoading ? (
+              <Loader2 className="w-8 h-8 text-primary animate-spin mx-auto mb-2" />
+            ) : (
+              <Navigation className="w-8 h-8 text-primary mx-auto mb-2" />
+            )}
+            <p className="font-medium text-foreground text-sm">Auto Capture GPS</p>
+            <p className="text-xs text-muted-foreground">Use device location</p>
+          </button>
+
+          {/* Method 2: Google Maps Link */}
+          <div className="p-4 rounded-xl border-2 border-dashed border-border/50">
+            <MapPin className="w-8 h-8 text-secondary mx-auto mb-2" />
+            <p className="font-medium text-foreground text-sm mb-2 text-center">From Google Maps</p>
+            <input
+              type="text"
+              value={mapsLinkInput}
+              onChange={(e) => setMapsLinkInput(e.target.value)}
+              placeholder="Paste Google Maps link"
+              className="w-full px-3 py-2 text-xs rounded-lg bg-muted/50 border border-border/50 text-foreground mb-2"
+            />
+            <button
+              onClick={() => extractFromMapsLink(mapsLinkInput)}
+              className="w-full text-xs py-1.5 bg-secondary/20 text-secondary rounded-lg hover:bg-secondary/30 transition-colors"
+            >
+              Extract
+            </button>
+          </div>
+
+          {/* Method 3: Manual Entry */}
+          <div className="p-4 rounded-xl border-2 border-dashed border-border/50">
+            <MapPinned className="w-8 h-8 text-warning mx-auto mb-2" />
+            <p className="font-medium text-foreground text-sm mb-2 text-center">Manual Entry</p>
+            <input
+              type="text"
+              value={formData.latitude}
+              onChange={(e) => updateFormData("latitude", e.target.value)}
+              placeholder="Latitude"
+              className="w-full px-3 py-1.5 text-xs rounded-lg bg-muted/50 border border-border/50 text-foreground mb-2"
+            />
+            <input
+              type="text"
+              value={formData.longitude}
+              onChange={(e) => updateFormData("longitude", e.target.value)}
+              placeholder="Longitude"
+              className="w-full px-3 py-1.5 text-xs rounded-lg bg-muted/50 border border-border/50 text-foreground"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Location Status */}
+      {formData.latitude && formData.longitude && (
+        <div className="p-4 rounded-xl bg-success/10 border border-success/30">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-success" />
+              <span className="font-medium text-foreground">Location Captured</span>
+            </div>
+            {formData.googleMapsLink && (
+              <a
+                href={formData.googleMapsLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-sm text-primary hover:underline"
+              >
+                View on Maps <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+          </div>
+          <div className="grid sm:grid-cols-3 gap-4 text-sm">
+            <div>
+              <span className="text-muted-foreground">Latitude:</span>
+              <span className="ml-2 text-foreground">{formData.latitude}</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Longitude:</span>
+              <span className="ml-2 text-foreground">{formData.longitude}</span>
+            </div>
+            {formData.locationAccuracy && (
+              <div>
+                <span className="text-muted-foreground">Accuracy:</span>
+                <span className="ml-2 text-foreground">±{formData.locationAccuracy}m</span>
+              </div>
+            )}
+          </div>
+          {formData.detectedAddress && (
+            <p className="text-xs text-muted-foreground mt-3 line-clamp-2">
+              {formData.detectedAddress}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Step 5: Infrastructure
+const InfrastructureStep = ({ formData, updateFormData }: { formData: FormData; updateFormData: any }) => (
+  <div className="space-y-8">
+    {/* Key Stats */}
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div>
+        <label className="block text-sm font-medium text-foreground mb-2">
+          Total Computers <span className="text-destructive">*</span>
+        </label>
+        <input
+          type="number"
+          min={1}
+          value={formData.computerCount}
+          onChange={(e) => updateFormData("computerCount", parseInt(e.target.value) || 1)}
+          className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border/50 text-foreground focus:outline-none focus:border-primary"
+        />
+        <p className="text-xs text-muted-foreground mt-1">Min: 5 recommended</p>
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-foreground mb-2">Staff Members</label>
+        <input
+          type="number"
+          min={0}
+          value={formData.staffCount}
+          onChange={(e) => updateFormData("staffCount", parseInt(e.target.value) || 0)}
+          className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border/50 text-foreground focus:outline-none focus:border-primary"
+        />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-foreground mb-2">Classroom Capacity</label>
+        <input
+          type="number"
+          min={1}
+          value={formData.classroomCapacity}
+          onChange={(e) => updateFormData("classroomCapacity", parseInt(e.target.value) || 1)}
+          className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border/50 text-foreground focus:outline-none focus:border-primary"
+        />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-foreground mb-2">Floor Area (sq.ft)</label>
+        <input
+          type="number"
+          min={1}
+          value={formData.floorArea}
+          onChange={(e) => updateFormData("floorArea", parseInt(e.target.value) || 1)}
+          className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border/50 text-foreground focus:outline-none focus:border-primary"
+        />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-foreground mb-2">Internet (Mbps)</label>
+        <input
+          type="number"
+          min={1}
+          value={formData.internetSpeed}
+          onChange={(e) => updateFormData("internetSpeed", parseInt(e.target.value) || 1)}
+          className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border/50 text-foreground focus:outline-none focus:border-primary"
+        />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-foreground mb-2">Operating Since</label>
+        <input
+          type="number"
+          min={1990}
+          max={new Date().getFullYear()}
+          value={formData.operationalSince}
+          onChange={(e) => updateFormData("operationalSince", parseInt(e.target.value))}
+          className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border/50 text-foreground focus:outline-none focus:border-primary"
+        />
+      </div>
+    </div>
+
+    {/* Other Infrastructure */}
+    <div className="grid sm:grid-cols-3 gap-6">
+      <SelectField
+        label="Internet Type"
+        value={formData.internetType}
+        onChange={(e) => updateFormData("internetType", e.target.value)}
+        options={[
+          { value: "fiber", label: "Fiber Optic" },
+          { value: "broadband", label: "Broadband" },
+          { value: "wifi", label: "WiFi" },
+          { value: "dongle", label: "Mobile Dongle" },
+        ]}
+      />
+      <SelectField
+        label="Network Setup"
+        value={formData.networkSetup}
+        onChange={(e) => updateFormData("networkSetup", e.target.value)}
+        options={[
+          { value: "wired", label: "Wired LAN" },
+          { value: "wireless", label: "Wireless" },
+          { value: "hybrid", label: "Hybrid" },
+        ]}
+      />
+      <SelectField
+        label="Ownership Type"
+        value={formData.ownershipType}
+        onChange={(e) => updateFormData("ownershipType", e.target.value)}
+        options={[
+          { value: "owned", label: "Owned" },
+          { value: "rented", label: "Rented" },
+          { value: "leased", label: "Leased" },
+        ]}
+      />
+    </div>
+
+    {/* Facilities */}
+    <div>
+      <label className="block text-sm font-medium text-foreground mb-3">Available Facilities</label>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {facilitiesOptions.map((facility) => (
+          <label key={facility.value} className="flex items-center gap-2 p-3 rounded-lg bg-muted/30 cursor-pointer hover:bg-muted/50 transition-colors">
+            <input
+              type="checkbox"
+              checked={formData.facilities.includes(facility.value)}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  updateFormData("facilities", [...formData.facilities, facility.value]);
+                } else {
+                  updateFormData("facilities", formData.facilities.filter(f => f !== facility.value));
+                }
+              }}
+              className="w-4 h-4 rounded border-border bg-muted accent-primary"
+            />
+            <span className="text-sm text-foreground">{facility.label}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+// Step 6: Courses
+const CoursesStep = ({ formData, updateFormData }: { formData: FormData; updateFormData: any }) => (
   <div className="space-y-6">
-    <div className="grid sm:grid-cols-2 gap-6">
-      <InputField
-        label="Proposed Center Name"
-        required
-        type="text"
-        value={formData.centerName}
-        onChange={(e) => updateFormData("centerName", e.target.value)}
-        placeholder="e.g., TNCS Chennai Central"
-      />
-      <SelectField
-        label="Center Type"
-        required
-        value={formData.centerType}
-        onChange={(e) => updateFormData("centerType", e.target.value)}
-        options={[
-          { value: "owned", label: "Owned Premises" },
-          { value: "rented", label: "Rented Premises" },
-          { value: "shared", label: "Shared Space" },
-        ]}
-      />
+    <p className="text-muted-foreground">
+      Select the courses you plan to offer at your center. <span className="text-destructive">*</span>
+    </p>
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      {coursesOptions.map((course) => (
+        <label
+          key={course.value}
+          className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+            formData.courses.includes(course.value)
+              ? "border-primary bg-primary/10"
+              : "border-border/50 bg-muted/30 hover:border-primary/50"
+          }`}
+        >
+          <input
+            type="checkbox"
+            checked={formData.courses.includes(course.value)}
+            onChange={(e) => {
+              if (e.target.checked) {
+                updateFormData("courses", [...formData.courses, course.value]);
+              } else {
+                updateFormData("courses", formData.courses.filter(c => c !== course.value));
+              }
+            }}
+            className="w-5 h-5 rounded border-border bg-muted accent-primary"
+          />
+          <span className="text-sm font-medium text-foreground">{course.label}</span>
+        </label>
+      ))}
     </div>
-    <div className="grid sm:grid-cols-2 gap-6">
-      <InputField
-        label="Space Area (sq ft)"
-        type="text"
-        value={formData.spaceArea}
-        onChange={(e) => updateFormData("spaceArea", e.target.value)}
-        placeholder="e.g., 500"
-      />
-      <InputField
-        label="Number of Computers"
-        type="text"
-        value={formData.computerCount}
-        onChange={(e) => updateFormData("computerCount", e.target.value)}
-        placeholder="e.g., 10"
-      />
-    </div>
-    <div className="grid sm:grid-cols-2 gap-6">
-      <SelectField
-        label="Internet Connection"
-        value={formData.hasInternet}
-        onChange={(e) => updateFormData("hasInternet", e.target.value)}
-        options={[
-          { value: "yes", label: "Yes, Available" },
-          { value: "no", label: "No, Will Arrange" },
-        ]}
-      />
-      <SelectField
-        label="Projector Available"
-        value={formData.hasProjector}
-        onChange={(e) => updateFormData("hasProjector", e.target.value)}
-        options={[
-          { value: "yes", label: "Yes, Available" },
-          { value: "no", label: "No, Will Arrange" },
-        ]}
-      />
-    </div>
+    <p className="text-sm text-muted-foreground">
+      Selected: <span className="text-primary font-medium">{formData.courses.length}</span> courses
+    </p>
   </div>
 );
 
-const BusinessInfoStep = ({ formData, updateFormData }: { formData: FormData; updateFormData: (field: keyof FormData, value: any) => void }) => (
-  <div className="space-y-6">
-    <div className="grid sm:grid-cols-2 gap-6">
-      <SelectField
-        label="Experience in Education"
-        value={formData.experience}
-        onChange={(e) => updateFormData("experience", e.target.value)}
-        options={[
-          { value: "none", label: "No Experience" },
-          { value: "1-2", label: "1-2 Years" },
-          { value: "3-5", label: "3-5 Years" },
-          { value: "5+", label: "5+ Years" },
-        ]}
-      />
-      <SelectField
-        label="Current Occupation"
-        value={formData.currentOccupation}
-        onChange={(e) => updateFormData("currentOccupation", e.target.value)}
-        options={[
-          { value: "employed", label: "Employed" },
-          { value: "self-employed", label: "Self Employed" },
-          { value: "business", label: "Business Owner" },
-          { value: "unemployed", label: "Not Currently Working" },
-        ]}
-      />
-    </div>
-    <div className="grid sm:grid-cols-2 gap-6">
-      <SelectField
-        label="Investment Capacity"
-        required
-        value={formData.investmentCapacity}
-        onChange={(e) => updateFormData("investmentCapacity", e.target.value)}
-        options={[
-          { value: "1-3", label: "₹1-3 Lakhs" },
-          { value: "3-5", label: "₹3-5 Lakhs" },
-          { value: "5-10", label: "₹5-10 Lakhs" },
-          { value: "10+", label: "₹10+ Lakhs" },
-        ]}
-      />
-      <SelectField
-        label="Expected Monthly Students"
-        value={formData.expectedStudents}
-        onChange={(e) => updateFormData("expectedStudents", e.target.value)}
-        options={[
-          { value: "10-30", label: "10-30 Students" },
-          { value: "30-50", label: "30-50 Students" },
-          { value: "50-100", label: "50-100 Students" },
-          { value: "100+", label: "100+ Students" },
-        ]}
-      />
-    </div>
-  </div>
-);
-
-const DocumentsStep = ({ formData, handleFileUpload }: { formData: FormData; handleFileUpload: (field: keyof FormData, file: File | null) => void }) => {
+// Step 7: Documents
+const DocumentsStep = ({ formData, handleFileUpload }: { formData: FormData; handleFileUpload: any }) => {
   const documents = [
-    { field: "photo" as keyof FormData, label: "Passport Photo", accept: "image/*" },
-    { field: "panCard" as keyof FormData, label: "PAN Card", accept: "image/*,.pdf" },
-    { field: "addressProof" as keyof FormData, label: "Address Proof", accept: "image/*,.pdf" },
-    { field: "qualificationCert" as keyof FormData, label: "Qualification Certificate", accept: "image/*,.pdf" },
+    { field: "institutePhoto", label: "Institute/Center Photo", required: true, icon: Building2 },
+    { field: "classroomPhoto", label: "Classroom Photo", required: false, icon: Monitor },
+    { field: "idProof", label: "ID Proof (Aadhar/PAN)", required: true, icon: CreditCard },
+    { field: "addressProof", label: "Address Proof", required: false, icon: FileText },
+    { field: "ownerPhoto", label: "Owner Photo", required: false, icon: User },
+    { field: "ownerSignature", label: "Owner Signature", required: false, icon: FileText },
   ];
 
   return (
@@ -956,77 +1173,146 @@ const DocumentsStep = ({ formData, handleFileUpload }: { formData: FormData; han
       <p className="text-muted-foreground text-sm">
         Upload required documents (Max 5MB each). Supported formats: JPG, PNG, PDF
       </p>
-      <div className="grid sm:grid-cols-2 gap-6">
-        {documents.map((doc) => (
-          <div key={doc.field} className="glass-card p-4">
-            <label className="block text-sm font-medium text-foreground mb-3">{doc.label}</label>
-            <input
-              type="file"
-              accept={doc.accept}
-              onChange={(e) => handleFileUpload(doc.field, e.target.files?.[0] || null)}
-              className="hidden"
-              id={doc.field}
-            />
-            {formData[doc.field] ? (
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-success truncate flex-1">
-                  {(formData[doc.field] as File).name}
-                </span>
-                <button
-                  onClick={() => handleFileUpload(doc.field, null)}
-                  className="p-1 text-muted-foreground hover:text-destructive"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+      <div className="grid sm:grid-cols-2 gap-4">
+        {documents.map((doc) => {
+          const Icon = doc.icon;
+          const file = formData[doc.field as keyof FormData] as File | null;
+          
+          return (
+            <div key={doc.field} className="p-4 rounded-xl bg-muted/30 border border-border/50">
+              <div className="flex items-center gap-2 mb-3">
+                <Icon className="w-4 h-4 text-primary" />
+                <label className="text-sm font-medium text-foreground">
+                  {doc.label} {doc.required && <span className="text-destructive">*</span>}
+                </label>
               </div>
-            ) : (
-              <label
-                htmlFor={doc.field}
-                className="flex items-center justify-center gap-2 p-3 border-2 border-dashed border-border/50 rounded-lg cursor-pointer hover:border-primary/50 transition-colors"
-              >
-                <Upload className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm text-muted-foreground">Upload</span>
-              </label>
-            )}
-          </div>
-        ))}
+              <input
+                type="file"
+                accept="image/*,.pdf"
+                onChange={(e) => handleFileUpload(doc.field, e.target.files?.[0] || null)}
+                className="hidden"
+                id={doc.field}
+              />
+              {file ? (
+                <div className="flex items-center justify-between p-3 bg-success/10 rounded-lg border border-success/30">
+                  <div className="flex items-center gap-2 flex-1 min-w-0">
+                    <CheckCircle className="w-4 h-4 text-success flex-shrink-0" />
+                    <span className="text-sm text-success truncate">{file.name}</span>
+                  </div>
+                  <button
+                    onClick={() => handleFileUpload(doc.field, null)}
+                    className="p-1 text-muted-foreground hover:text-destructive flex-shrink-0"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <label
+                  htmlFor={doc.field}
+                  className="flex items-center justify-center gap-2 p-4 border-2 border-dashed border-border/50 rounded-lg cursor-pointer hover:border-primary/50 transition-colors"
+                >
+                  <Upload className="w-5 h-5 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">Choose file</span>
+                </label>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 };
 
-const ReviewStep = ({ formData, updateFormData }: { formData: FormData; updateFormData: (field: keyof FormData, value: any) => void }) => (
+// Step 8: Review
+const ReviewStep = ({ formData, updateFormData }: { formData: FormData; updateFormData: any }) => (
   <div className="space-y-6">
-    {/* Summary */}
-    <div className="space-y-4">
-      <div className="glass-card p-4">
-        <h4 className="font-semibold text-foreground mb-3">Personal Details</h4>
-        <div className="grid sm:grid-cols-2 gap-2 text-sm">
-          <p><span className="text-muted-foreground">Name:</span> {formData.fullName}</p>
-          <p><span className="text-muted-foreground">DOB:</span> {formData.dob}</p>
-          <p><span className="text-muted-foreground">Gender:</span> {formData.gender}</p>
-          <p><span className="text-muted-foreground">Aadhar:</span> {formData.aadharNumber}</p>
+    {/* Summary Cards */}
+    <div className="grid md:grid-cols-2 gap-4">
+      <div className="p-4 rounded-xl bg-muted/30 border border-border/50">
+        <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+          <Building2 className="w-4 h-4 text-primary" />
+          Institution Details
+        </h4>
+        <div className="space-y-2 text-sm">
+          <p><span className="text-muted-foreground">Name:</span> <span className="text-foreground">{formData.institutionName}</span></p>
+          <p><span className="text-muted-foreground">Owner:</span> <span className="text-foreground">{formData.ownerName}</span></p>
+          <p><span className="text-muted-foreground">Location:</span> <span className="text-foreground">{formData.city}, {formData.state}</span></p>
         </div>
       </div>
-      <div className="glass-card p-4">
-        <h4 className="font-semibold text-foreground mb-3">Contact & Location</h4>
-        <div className="grid sm:grid-cols-2 gap-2 text-sm">
-          <p><span className="text-muted-foreground">Email:</span> {formData.email}</p>
-          <p><span className="text-muted-foreground">Phone:</span> {formData.phone}</p>
-          <p className="sm:col-span-2"><span className="text-muted-foreground">Address:</span> {formData.address}, {formData.city}, {formData.state}</p>
+
+      <div className="p-4 rounded-xl bg-muted/30 border border-border/50">
+        <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+          <Phone className="w-4 h-4 text-primary" />
+          Contact Info
+        </h4>
+        <div className="space-y-2 text-sm">
+          <p><span className="text-muted-foreground">Email:</span> <span className="text-foreground">{formData.email}</span></p>
+          <p><span className="text-muted-foreground">Mobile:</span> <span className="text-foreground">{formData.mobile}</span></p>
         </div>
       </div>
-      <div className="glass-card p-4">
-        <h4 className="font-semibold text-foreground mb-3">Center Details</h4>
-        <div className="grid sm:grid-cols-2 gap-2 text-sm">
-          <p><span className="text-muted-foreground">Center Name:</span> {formData.centerName}</p>
-          <p><span className="text-muted-foreground">Investment:</span> ₹{formData.investmentCapacity} Lakhs</p>
+
+      <div className="p-4 rounded-xl bg-muted/30 border border-border/50">
+        <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+          <Monitor className="w-4 h-4 text-primary" />
+          Infrastructure
+        </h4>
+        <div className="space-y-2 text-sm">
+          <p><span className="text-muted-foreground">Computers:</span> <span className="text-foreground">{formData.computerCount}</span></p>
+          <p><span className="text-muted-foreground">Staff:</span> <span className="text-foreground">{formData.staffCount}</span></p>
+          <p><span className="text-muted-foreground">Area:</span> <span className="text-foreground">{formData.floorArea} sq.ft</span></p>
+        </div>
+      </div>
+
+      <div className="p-4 rounded-xl bg-muted/30 border border-border/50">
+        <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+          <BookOpen className="w-4 h-4 text-primary" />
+          Courses
+        </h4>
+        <div className="flex flex-wrap gap-2">
+          {formData.courses.map(course => {
+            const courseObj = coursesOptions.find(c => c.value === course);
+            return (
+              <span key={course} className="px-2 py-1 text-xs bg-primary/10 text-primary rounded-full">
+                {courseObj?.label || course}
+              </span>
+            );
+          })}
         </div>
       </div>
     </div>
 
+    {/* Documents Status */}
+    <div className="p-4 rounded-xl bg-muted/30 border border-border/50">
+      <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+        <FileText className="w-4 h-4 text-primary" />
+        Documents Uploaded
+      </h4>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+        {[
+          { field: 'institutePhoto', label: 'Institute Photo' },
+          { field: 'classroomPhoto', label: 'Classroom Photo' },
+          { field: 'idProof', label: 'ID Proof' },
+          { field: 'addressProof', label: 'Address Proof' },
+          { field: 'ownerPhoto', label: 'Owner Photo' },
+          { field: 'ownerSignature', label: 'Signature' },
+        ].map(doc => {
+          const file = formData[doc.field as keyof FormData] as File | null;
+          return (
+            <div key={doc.field} className="flex items-center gap-2 text-sm">
+              {file ? (
+                <CheckCircle className="w-4 h-4 text-success" />
+              ) : (
+                <X className="w-4 h-4 text-muted-foreground" />
+              )}
+              <span className={file ? "text-foreground" : "text-muted-foreground"}>{doc.label}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
     {/* Terms */}
-    <div className="space-y-4">
+    <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
       <label className="flex items-start gap-3 cursor-pointer">
         <input
           type="checkbox"
@@ -1035,18 +1321,10 @@ const ReviewStep = ({ formData, updateFormData }: { formData: FormData; updateFo
           className="mt-1 w-5 h-5 rounded border-border bg-muted accent-primary"
         />
         <span className="text-sm text-muted-foreground">
-          I agree to the <a href="#" className="text-primary hover:underline">Terms and Conditions</a> of TNCS Franchise Program <span className="text-destructive">*</span>
-        </span>
-      </label>
-      <label className="flex items-start gap-3 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={formData.agreePrivacy}
-          onChange={(e) => updateFormData("agreePrivacy", e.target.checked)}
-          className="mt-1 w-5 h-5 rounded border-border bg-muted accent-primary"
-        />
-        <span className="text-sm text-muted-foreground">
-          I have read and agree to the <a href="#" className="text-primary hover:underline">Privacy Policy</a> <span className="text-destructive">*</span>
+          I declare that all the information provided above is true and accurate to the best of my knowledge. 
+          I agree to the <a href="#" className="text-primary hover:underline">Terms and Conditions</a> and 
+          <a href="#" className="text-primary hover:underline ml-1">Privacy Policy</a> of TNCS Franchise Program.
+          <span className="text-destructive ml-1">*</span>
         </span>
       </label>
     </div>
