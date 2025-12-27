@@ -28,6 +28,12 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
+import { 
+  Skeleton, 
+  SkeletonCard, 
+  SkeletonProfile, 
+  SkeletonSection 
+} from "@/components/ui/skeleton";
 
 interface FormSubmission {
   id: string;
@@ -160,13 +166,45 @@ const VisitorDashboard = () => {
 
   if (loading || dataLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="relative w-20 h-20 mx-auto mb-6">
-            <div className="absolute inset-0 rounded-full border-4 border-primary/20"></div>
-            <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
+      <div className="min-h-screen bg-background">
+        {/* Skeleton Header */}
+        <header className="border-b border-border/50 bg-card/80 backdrop-blur-xl sticky top-0 z-50">
+          <div className="container mx-auto px-4 lg:px-8">
+            <div className="flex items-center justify-between h-16">
+              <div className="flex items-center gap-3">
+                <Skeleton className="w-10 h-10 rounded-xl" />
+                <Skeleton className="h-6 w-32 hidden sm:block" />
+              </div>
+              <div className="flex items-center gap-3">
+                <Skeleton className="w-9 h-9 rounded-full" />
+                <Skeleton className="w-9 h-9 rounded-full" />
+              </div>
+            </div>
           </div>
-          <p className="text-muted-foreground">Loading your dashboard...</p>
+        </header>
+
+        <div className="container mx-auto px-4 lg:px-8 py-8">
+          {/* Skeleton Hero */}
+          <SkeletonProfile className="mb-8" />
+
+          {/* Skeleton Stats Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </div>
+
+          {/* Skeleton Main Content */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <SkeletonSection itemCount={3} />
+              <SkeletonSection itemCount={2} />
+            </div>
+            <div className="space-y-6">
+              <SkeletonSection itemCount={4} />
+            </div>
+          </div>
         </div>
       </div>
     );
