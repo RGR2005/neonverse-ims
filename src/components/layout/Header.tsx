@@ -17,6 +17,7 @@ const navLinks = [
   { name: "Home", path: "/" },
   { name: "About", path: "/about" },
   { name: "Courses", path: "/courses" },
+  { name: "Admission", path: "/student-admission" },
   { name: "Centers", path: "/centers" },
   { name: "Gallery", path: "/gallery" },
   { name: "Contact", path: "/contact" },
