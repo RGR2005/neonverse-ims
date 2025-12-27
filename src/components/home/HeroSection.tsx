@@ -41,10 +41,13 @@ const HeroSection = () => {
   const contentScale = getParallaxScale(scrollProgress, 0.9, 1);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-b from-background via-muted/30 to-muted/50 dark:bg-background">
+      {/* Light mode subtle pattern overlay */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-secondary/5 dark:from-primary/10 dark:to-secondary/10 pointer-events-none" />
+      
       {/* 3D Circuit Board Background - Slowest parallax */}
       <div 
-        className="absolute inset-0 transition-transform duration-100 ease-out"
+        className="absolute inset-0 transition-transform duration-100 ease-out opacity-100 dark:opacity-100"
         style={{ transform: bgParallax }}
       >
         <Suspense fallback={null}>
@@ -57,8 +60,8 @@ const HeroSection = () => {
         className="absolute inset-0 pointer-events-none transition-transform duration-100 ease-out"
         style={{ transform: circuitParallax }}
       >
-        {/* Base gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-background/80 via-background/60 to-background/80" />
+        {/* Base gradient - lighter for light mode */}
+        <div className="absolute inset-0 bg-gradient-to-br from-background/90 via-background/70 to-background/90 dark:from-background/80 dark:via-background/60 dark:to-background/80" />
         
         {/* Circuit lines with data flow */}
         <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -218,8 +221,8 @@ const HeroSection = () => {
           </svg>
         </div>
         
-        {/* Gradient overlay for depth */}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-background/90" />
+        {/* Gradient overlay for depth - enhanced for light mode */}
+        <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-transparent to-background/95 dark:from-background/40 dark:via-transparent dark:to-background/90" />
       </div>
 
       {/* Animated Glowing Particles with parallax */}
