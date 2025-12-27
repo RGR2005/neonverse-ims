@@ -26,6 +26,7 @@ import AIChatBot from "./components/AIChatBot";
 import ScrollToTop from "./components/ScrollToTop";
 import FloatingContact from "./components/FloatingContact";
 import NewsletterPopup from "./components/NewsletterPopup";
+import CookieConsent from "./components/CookieConsent";
 
 const queryClient = new QueryClient();
 
@@ -68,6 +69,7 @@ const App = () => (
             <ScrollToTop />
             <FloatingContact />
             <NewsletterPopup />
+            <CookieConsent />
           </BrowserRouter>
         </AuthProvider>
       </TooltipProvider>
