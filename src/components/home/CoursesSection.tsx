@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Clock, BookOpen, Users, ArrowRight, Star } from "lucide-react";
+import { useScrollAnimation, useStaggerAnimation, getAnimationClasses } from "@/hooks/useScrollAnimation";
 
 const courses = [
   {
@@ -71,6 +72,13 @@ const courses = [
 ];
 
 const CoursesSection = () => {
+  const { ref: headerRef, isVisible: headerVisible } = useScrollAnimation({ threshold: 0.2 });
+  const { ref: gridRef, isVisible: gridVisible, getStaggerDelay } = useStaggerAnimation(courses.length, { 
+    threshold: 0.05,
+    staggerDelay: 0.15 
+  });
+  const { ref: buttonRef, isVisible: buttonVisible } = useScrollAnimation({ threshold: 0.5 });
+
   return (
     <section className="py-24 bg-background relative overflow-hidden">
       {/* Background Elements */}
@@ -79,7 +87,10 @@ const CoursesSection = () => {
 
       <div className="container mx-auto px-4 relative z-10">
         {/* Section Header */}
-        <div className="text-center mb-16">
+        <div 
+          ref={headerRef as React.RefObject<HTMLDivElement>}
+          className={`text-center mb-16 ${getAnimationClasses(headerVisible, "fade-up")}`}
+        >
           <span className="section-badge mb-4 inline-flex">
             <BookOpen className="w-4 h-4" />
             Our Courses
@@ -94,12 +105,15 @@ const CoursesSection = () => {
         </div>
 
         {/* Courses Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div 
+          ref={gridRef as React.RefObject<HTMLDivElement>}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
           {courses.map((course, index) => (
             <div
               key={course.id}
-              className="glass-card group overflow-hidden"
-              style={{ animationDelay: `${index * 0.1}s` }}
+              className={`glass-card group overflow-hidden ${getAnimationClasses(gridVisible, "fade-up")}`}
+              style={getStaggerDelay(index)}
             >
               {/* Image */}
               <div className="relative h-48 overflow-hidden">
@@ -166,7 +180,10 @@ const CoursesSection = () => {
         </div>
 
         {/* View All Button */}
-        <div className="text-center mt-12">
+        <div 
+          ref={buttonRef as React.RefObject<HTMLDivElement>}
+          className={`text-center mt-12 ${getAnimationClasses(buttonVisible, "fade-up")}`}
+        >
           <Link to="/courses" className="btn-neon inline-flex items-center gap-2">
             View All Courses
             <ArrowRight className="w-5 h-5" />

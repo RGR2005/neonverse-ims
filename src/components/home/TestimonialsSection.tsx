@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Quote, Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { useScrollAnimation, getAnimationClasses } from "@/hooks/useScrollAnimation";
 
 const testimonials = [
   {
@@ -52,6 +53,8 @@ const testimonials = [
 const TestimonialsSection = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const { ref: headerRef, isVisible: headerVisible } = useScrollAnimation({ threshold: 0.2 });
+  const { ref: cardRef, isVisible: cardVisible } = useScrollAnimation({ threshold: 0.1 });
 
   useEffect(() => {
     if (!isAutoPlaying) return;
@@ -78,7 +81,10 @@ const TestimonialsSection = () => {
 
       <div className="container mx-auto px-4 relative z-10">
         {/* Section Header */}
-        <div className="text-center mb-16">
+        <div 
+          ref={headerRef as React.RefObject<HTMLDivElement>}
+          className={`text-center mb-16 ${getAnimationClasses(headerVisible, "fade-up")}`}
+        >
           <span className="section-badge mb-4 inline-flex">
             <Star className="w-4 h-4" />
             Testimonials
@@ -92,7 +98,10 @@ const TestimonialsSection = () => {
         </div>
 
         {/* Testimonial Carousel */}
-        <div className="max-w-4xl mx-auto">
+        <div 
+          ref={cardRef as React.RefObject<HTMLDivElement>}
+          className={`max-w-4xl mx-auto ${getAnimationClasses(cardVisible, "scale")}`}
+        >
           <div className="relative">
             {/* Main Card */}
             <div className="glass-card p-8 md:p-12">
@@ -113,7 +122,7 @@ const TestimonialsSection = () => {
                 </div>
 
                 {/* Text */}
-                <p className="text-lg md:text-xl text-foreground leading-relaxed mb-8">
+                <p className="text-lg md:text-xl text-foreground leading-relaxed mb-8 transition-all duration-500">
                   "{testimonials[currentIndex].text}"
                 </p>
 
