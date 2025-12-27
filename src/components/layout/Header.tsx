@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const navLinks = [
   { name: "Home", path: "/" },
@@ -50,6 +51,7 @@ const Header = () => {
             </a>
           </div>
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <Link 
               to="/verify" 
               className="text-primary hover:text-primary/80 transition-colors font-medium hidden sm:inline"
