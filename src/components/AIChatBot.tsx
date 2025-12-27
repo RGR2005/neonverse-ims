@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from "react";
-import { MessageCircle, X, Send, Loader2, Bot, User, Sparkles, Zap, RotateCcw, Minimize2, Maximize2 } from "lucide-react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { MessageCircle, X, Send, Loader2, Bot, User, Sparkles, Zap, RotateCcw, Minimize2, Maximize2, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 
 interface Message {
@@ -10,13 +10,18 @@ interface Message {
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
 
+const WELCOME_MESSAGE = "Hello and welcome to TNCS Computer Education! I'm your AI assistant, and I'm thrilled to help you explore our world-class courses. Whether you're interested in computer applications, programming, web development, or digital marketing, I'm here to guide you every step of the way. How can I assist you today?";
+
 const AIChatBot = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [hasPlayedWelcome, setHasPlayedWelcome] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Hello! I'm TNCS AI Assistant. I can help you with information about our courses, fees, admissions, and centers. How can I assist you today?",
+      content: WELCOME_MESSAGE,
       timestamp: new Date(),
     },
   ]);
@@ -24,6 +29,84 @@ const AIChatBot = () => {
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const speechSynthRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  // Premium voice function using Web Speech API
+  const speakMessage = useCallback((text: string) => {
+    if (!voiceEnabled || typeof window === 'undefined' || !window.speechSynthesis) return;
+
+    // Cancel any ongoing speech
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    speechSynthRef.current = utterance;
+
+    // Get available voices and select best quality
+    const voices = window.speechSynthesis.getVoices();
+    
+    // Prefer premium voices (Google, Microsoft voices are higher quality)
+    const premiumVoice = voices.find(v => 
+      v.name.includes('Google') && v.lang.startsWith('en')
+    ) || voices.find(v => 
+      v.name.includes('Microsoft') && v.lang.startsWith('en') && v.name.includes('Natural')
+    ) || voices.find(v => 
+      v.lang.startsWith('en') && v.name.includes('Female')
+    ) || voices.find(v => 
+      v.lang.startsWith('en-')
+    ) || voices[0];
+
+    if (premiumVoice) {
+      utterance.voice = premiumVoice;
+    }
+
+    // Natural speech settings
+    utterance.rate = 0.95; // Slightly slower for clarity
+    utterance.pitch = 1.05; // Slightly higher for friendliness
+    utterance.volume = 1;
+
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+
+    window.speechSynthesis.speak(utterance);
+  }, [voiceEnabled]);
+
+  // Stop speaking
+  const stopSpeaking = useCallback(() => {
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
+  }, []);
+
+  // Play welcome message when chat opens
+  useEffect(() => {
+    if (isOpen && !hasPlayedWelcome && voiceEnabled) {
+      // Small delay for better UX
+      const timer = setTimeout(() => {
+        speakMessage(WELCOME_MESSAGE);
+        setHasPlayedWelcome(true);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen, hasPlayedWelcome, voiceEnabled, speakMessage]);
+
+  // Load voices (needed for some browsers)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+  }, []);
+
+  // Stop speech when chat closes
+  useEffect(() => {
+    if (!isOpen) {
+      stopSpeaking();
+    }
+  }, [isOpen, stopSpeaking]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -40,10 +123,12 @@ const AIChatBot = () => {
   }, [isOpen]);
 
   const resetChat = () => {
+    stopSpeaking();
+    setHasPlayedWelcome(false);
     setMessages([
       {
         role: "assistant",
-        content: "Hello! I'm TNCS AI Assistant. I can help you with information about our courses, fees, admissions, and centers. How can I assist you today?",
+        content: WELCOME_MESSAGE,
         timestamp: new Date(),
       },
     ]);
@@ -246,6 +331,20 @@ const AIChatBot = () => {
             </div>
 
             <div className="flex items-center gap-1">
+              <button
+                onClick={() => {
+                  setVoiceEnabled(!voiceEnabled);
+                  if (isSpeaking) stopSpeaking();
+                }}
+                className="p-2.5 rounded-xl hover:bg-white/5 transition-all duration-200 group"
+                title={voiceEnabled ? "Mute voice" : "Enable voice"}
+              >
+                {voiceEnabled ? (
+                  <Volume2 className={`w-4 h-4 transition-colors ${isSpeaking ? 'text-primary animate-pulse' : 'text-white/40 group-hover:text-white'}`} />
+                ) : (
+                  <VolumeX className="w-4 h-4 text-white/40 group-hover:text-white transition-colors" />
+                )}
+              </button>
               <button
                 onClick={resetChat}
                 className="p-2.5 rounded-xl hover:bg-white/5 transition-all duration-200 group"
