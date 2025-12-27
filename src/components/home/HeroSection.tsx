@@ -1,6 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Play, GraduationCap, Users, Building2, Award } from "lucide-react";
+
+const CircuitBoard3D = lazy(() => import("./CircuitBoard3D"));
 
 const HeroSection = () => {
   const [typedText, setTypedText] = useState("");
@@ -28,10 +30,15 @@ const HeroSection = () => {
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background">
-      {/* Animated Circuit Board Background */}
-      <div className="absolute inset-0">
+      {/* 3D Circuit Board Background */}
+      <Suspense fallback={null}>
+        <CircuitBoard3D />
+      </Suspense>
+      
+      {/* 2D Animated Circuit Board Background (fallback/overlay) */}
+      <div className="absolute inset-0 pointer-events-none">
         {/* Base gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-background" />
+        <div className="absolute inset-0 bg-gradient-to-br from-background/80 via-background/60 to-background/80" />
         
         {/* Circuit lines with data flow */}
         <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
