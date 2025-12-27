@@ -20,6 +20,7 @@ import Auth from "./pages/Auth";
 import VisitorDashboard from "./pages/VisitorDashboard";
 import VisitorProfile from "./pages/VisitorProfile";
 import StudentAdmission from "./pages/StudentAdmission";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
 import NotFound from "./pages/NotFound";
 import WhatsAppButton from "./components/WhatsAppButton";
 import AIChatBot from "./components/AIChatBot";
@@ -49,6 +50,7 @@ const AnimatedRoutes = () => {
         <Route path="/visitor/dashboard" element={<PageTransition><VisitorDashboard /></PageTransition>} />
         <Route path="/visitor/profile" element={<PageTransition><VisitorProfile /></PageTransition>} />
         <Route path="/admission" element={<PageTransition><StudentAdmission /></PageTransition>} />
+        <Route path="/privacy" element={<PageTransition><PrivacyPolicy /></PageTransition>} />
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
       </Routes>
     </AnimatePresence>
