@@ -131,6 +131,37 @@ export default {
           "0%": { opacity: "0", transform: "translateY(20px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        // Micro-interaction keyframes
+        "bounce-subtle": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-4px)" },
+        },
+        "pulse-scale": {
+          "0%, 100%": { transform: "scale(1)" },
+          "50%": { transform: "scale(1.02)" },
+        },
+        "wiggle": {
+          "0%, 100%": { transform: "rotate(0deg)" },
+          "25%": { transform: "rotate(-2deg)" },
+          "75%": { transform: "rotate(2deg)" },
+        },
+        "press": {
+          "0%": { transform: "scale(1)" },
+          "50%": { transform: "scale(0.97)" },
+          "100%": { transform: "scale(1)" },
+        },
+        "slide-up-fade": {
+          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        "glow-border": {
+          "0%, 100%": { borderColor: "hsl(var(--primary) / 0.3)" },
+          "50%": { borderColor: "hsl(var(--primary) / 0.8)" },
+        },
+        "shine": {
+          "0%": { transform: "translateX(-100%) skewX(-15deg)" },
+          "100%": { transform: "translateX(200%) skewX(-15deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -145,6 +176,14 @@ export default {
         "spin-slow": "spin-slow 20s linear infinite",
         typing: "typing 3s steps(40) forwards",
         "counter-up": "counter-up 0.8s ease-out forwards",
+        // Micro-interaction animations
+        "bounce-subtle": "bounce-subtle 0.4s ease-in-out",
+        "pulse-scale": "pulse-scale 2s ease-in-out infinite",
+        "wiggle": "wiggle 0.3s ease-in-out",
+        "press": "press 0.15s ease-out",
+        "slide-up-fade": "slide-up-fade 0.3s ease-out",
+        "glow-border": "glow-border 2s ease-in-out infinite",
+        "shine": "shine 0.8s ease-out",
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
