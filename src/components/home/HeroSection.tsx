@@ -33,8 +33,8 @@ const HeroSection = () => {
         {/* Base gradient */}
         <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-background" />
         
-        {/* Circuit lines - Horizontal */}
-        <svg className="absolute inset-0 w-full h-full opacity-30" xmlns="http://www.w3.org/2000/svg">
+        {/* Circuit lines with data flow */}
+        <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="lineGradientCyan" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="transparent" />
@@ -46,6 +46,16 @@ const HeroSection = () => {
               <stop offset="50%" stopColor="hsl(var(--secondary))" />
               <stop offset="100%" stopColor="transparent" />
             </linearGradient>
+            <linearGradient id="lineGradientVerticalCyan" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="transparent" />
+              <stop offset="50%" stopColor="hsl(var(--primary))" />
+              <stop offset="100%" stopColor="transparent" />
+            </linearGradient>
+            <linearGradient id="lineGradientVerticalPurple" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="transparent" />
+              <stop offset="50%" stopColor="hsl(var(--secondary))" />
+              <stop offset="100%" stopColor="transparent" />
+            </linearGradient>
             <filter id="glow">
               <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
               <feMerge>
@@ -53,27 +63,89 @@ const HeroSection = () => {
                 <feMergeNode in="SourceGraphic"/>
               </feMerge>
             </filter>
+            <filter id="glowStrong">
+              <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            {/* Data pulse gradient */}
+            <radialGradient id="dataPulseCyan" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="hsl(var(--primary))" />
+              <stop offset="100%" stopColor="transparent" />
+            </radialGradient>
+            <radialGradient id="dataPulsePurple" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="hsl(var(--secondary))" />
+              <stop offset="100%" stopColor="transparent" />
+            </radialGradient>
           </defs>
           
-          {/* Animated horizontal lines */}
-          <line x1="0" y1="20%" x2="100%" y2="20%" stroke="url(#lineGradientCyan)" strokeWidth="1" filter="url(#glow)" className="animate-circuit-line-1" />
-          <line x1="0" y1="40%" x2="100%" y2="40%" stroke="url(#lineGradientPurple)" strokeWidth="1" filter="url(#glow)" className="animate-circuit-line-2" />
-          <line x1="0" y1="60%" x2="100%" y2="60%" stroke="url(#lineGradientCyan)" strokeWidth="1" filter="url(#glow)" className="animate-circuit-line-3" />
-          <line x1="0" y1="80%" x2="100%" y2="80%" stroke="url(#lineGradientPurple)" strokeWidth="1" filter="url(#glow)" className="animate-circuit-line-4" />
+          {/* Static horizontal circuit lines */}
+          <line x1="0" y1="20%" x2="100%" y2="20%" stroke="hsl(var(--primary))" strokeWidth="1" opacity="0.15" />
+          <line x1="0" y1="40%" x2="100%" y2="40%" stroke="hsl(var(--secondary))" strokeWidth="1" opacity="0.15" />
+          <line x1="0" y1="60%" x2="100%" y2="60%" stroke="hsl(var(--primary))" strokeWidth="1" opacity="0.15" />
+          <line x1="0" y1="80%" x2="100%" y2="80%" stroke="hsl(var(--secondary))" strokeWidth="1" opacity="0.15" />
           
-          {/* Vertical accent lines */}
-          <line x1="15%" y1="0" x2="15%" y2="100%" stroke="url(#lineGradientCyan)" strokeWidth="0.5" opacity="0.5" />
-          <line x1="85%" y1="0" x2="85%" y2="100%" stroke="url(#lineGradientPurple)" strokeWidth="0.5" opacity="0.5" />
+          {/* Static vertical circuit lines */}
+          <line x1="15%" y1="0" x2="15%" y2="100%" stroke="hsl(var(--primary))" strokeWidth="1" opacity="0.1" />
+          <line x1="35%" y1="0" x2="35%" y2="100%" stroke="hsl(var(--secondary))" strokeWidth="1" opacity="0.08" />
+          <line x1="65%" y1="0" x2="65%" y2="100%" stroke="hsl(var(--primary))" strokeWidth="1" opacity="0.08" />
+          <line x1="85%" y1="0" x2="85%" y2="100%" stroke="hsl(var(--secondary))" strokeWidth="1" opacity="0.1" />
           
-          {/* Circuit nodes */}
-          <circle cx="15%" cy="20%" r="4" fill="hsl(var(--primary))" filter="url(#glow)" className="animate-pulse-glow" />
-          <circle cx="85%" cy="40%" r="4" fill="hsl(var(--secondary))" filter="url(#glow)" className="animate-pulse-glow" style={{ animationDelay: '1s' }} />
+          {/* Data flow pulses on horizontal lines */}
+          <circle r="6" fill="url(#dataPulseCyan)" filter="url(#glowStrong)">
+            <animateMotion dur="4s" repeatCount="indefinite" path="M-20,0 L2000,0" />
+            <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" />
+          </circle>
+          <g style={{ transform: 'translateY(20%)' }}>
+            <circle r="4" fill="hsl(var(--primary))" filter="url(#glowStrong)" className="data-pulse-h1" />
+          </g>
+          
+          <g style={{ transform: 'translateY(40%)' }}>
+            <circle r="4" fill="hsl(var(--secondary))" filter="url(#glowStrong)" className="data-pulse-h2" />
+          </g>
+          
+          <g style={{ transform: 'translateY(60%)' }}>
+            <circle r="4" fill="hsl(var(--primary))" filter="url(#glowStrong)" className="data-pulse-h3" />
+          </g>
+          
+          <g style={{ transform: 'translateY(80%)' }}>
+            <circle r="4" fill="hsl(var(--secondary))" filter="url(#glowStrong)" className="data-pulse-h4" />
+          </g>
+          
+          {/* Data flow pulses on vertical lines */}
+          <g style={{ transform: 'translateX(15%)' }}>
+            <circle r="4" fill="hsl(var(--primary))" filter="url(#glowStrong)" className="data-pulse-v1" />
+          </g>
+          
+          <g style={{ transform: 'translateX(85%)' }}>
+            <circle r="4" fill="hsl(var(--secondary))" filter="url(#glowStrong)" className="data-pulse-v2" />
+          </g>
+          
+          {/* Circuit nodes with pulse */}
+          <circle cx="15%" cy="20%" r="5" fill="hsl(var(--primary))" filter="url(#glow)" className="animate-pulse-glow" />
+          <circle cx="85%" cy="20%" r="4" fill="hsl(var(--secondary))" filter="url(#glow)" className="animate-pulse-glow" style={{ animationDelay: '0.5s' }} />
+          <circle cx="35%" cy="40%" r="4" fill="hsl(var(--primary))" filter="url(#glow)" className="animate-pulse-glow" style={{ animationDelay: '1s' }} />
+          <circle cx="65%" cy="40%" r="5" fill="hsl(var(--secondary))" filter="url(#glow)" className="animate-pulse-glow" style={{ animationDelay: '1.5s' }} />
           <circle cx="15%" cy="60%" r="4" fill="hsl(var(--primary))" filter="url(#glow)" className="animate-pulse-glow" style={{ animationDelay: '2s' }} />
-          <circle cx="85%" cy="80%" r="4" fill="hsl(var(--secondary))" filter="url(#glow)" className="animate-pulse-glow" style={{ animationDelay: '0.5s' }} />
+          <circle cx="85%" cy="60%" r="5" fill="hsl(var(--secondary))" filter="url(#glow)" className="animate-pulse-glow" style={{ animationDelay: '0.3s' }} />
+          <circle cx="35%" cy="80%" r="5" fill="hsl(var(--primary))" filter="url(#glow)" className="animate-pulse-glow" style={{ animationDelay: '0.8s' }} />
+          <circle cx="65%" cy="80%" r="4" fill="hsl(var(--secondary))" filter="url(#glow)" className="animate-pulse-glow" style={{ animationDelay: '1.3s' }} />
           
-          {/* Corner circuit patterns */}
-          <path d="M 0 100 L 100 100 L 100 50 L 150 50" stroke="hsl(var(--primary))" strokeWidth="1" fill="none" opacity="0.4" filter="url(#glow)" />
-          <path d="M 100% 0 L calc(100% - 100px) 0 L calc(100% - 100px) 80 L calc(100% - 200px) 80" stroke="hsl(var(--secondary))" strokeWidth="1" fill="none" opacity="0.4" filter="url(#glow)" />
+          {/* Diagonal connector lines */}
+          <line x1="15%" y1="20%" x2="35%" y2="40%" stroke="hsl(var(--primary))" strokeWidth="1" opacity="0.2" />
+          <line x1="65%" y1="40%" x2="85%" y2="60%" stroke="hsl(var(--secondary))" strokeWidth="1" opacity="0.2" />
+          <line x1="35%" y1="40%" x2="15%" y2="60%" stroke="hsl(var(--primary))" strokeWidth="1" opacity="0.2" />
+          <line x1="85%" y1="20%" x2="65%" y2="40%" stroke="hsl(var(--secondary))" strokeWidth="1" opacity="0.2" />
+          
+          {/* Corner circuit patterns with animation */}
+          <path d="M 0 120 L 80 120 L 80 60 L 160 60" stroke="hsl(var(--primary))" strokeWidth="1.5" fill="none" opacity="0.3" filter="url(#glow)" className="circuit-path-animate" />
+          <path d="M 100% 80 L calc(100% - 80px) 80 L calc(100% - 80px) 140 L calc(100% - 180px) 140" stroke="hsl(var(--secondary))" strokeWidth="1.5" fill="none" opacity="0.3" filter="url(#glow)" className="circuit-path-animate-reverse" />
+          
+          {/* Bottom corner patterns */}
+          <path d="M 0 calc(100% - 100px) L 100 calc(100% - 100px) L 100 calc(100% - 50px) L 200 calc(100% - 50px)" stroke="hsl(var(--secondary))" strokeWidth="1.5" fill="none" opacity="0.25" filter="url(#glow)" className="circuit-path-animate" style={{ animationDelay: '2s' }} />
+          <path d="M 100% calc(100% - 120px) L calc(100% - 120px) calc(100% - 120px) L calc(100% - 120px) calc(100% - 60px)" stroke="hsl(var(--primary))" strokeWidth="1.5" fill="none" opacity="0.25" filter="url(#glow)" className="circuit-path-animate-reverse" style={{ animationDelay: '1s' }} />
         </svg>
         
         {/* Floating circuit elements */}

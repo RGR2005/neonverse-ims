@@ -257,6 +257,139 @@
     50% { box-shadow: 0 0 40px rgba(0, 245, 255, 0.6); }
   }
 
+  /* Data Flow Pulse Animations - Horizontal */
+  .data-pulse-h1 {
+    animation: dataFlowHorizontal 3s linear infinite;
+  }
+
+  .data-pulse-h2 {
+    animation: dataFlowHorizontalReverse 4s linear infinite;
+    animation-delay: 0.5s;
+  }
+
+  .data-pulse-h3 {
+    animation: dataFlowHorizontal 3.5s linear infinite;
+    animation-delay: 1s;
+  }
+
+  .data-pulse-h4 {
+    animation: dataFlowHorizontalReverse 4.5s linear infinite;
+    animation-delay: 1.5s;
+  }
+
+  @keyframes dataFlowHorizontal {
+    0% {
+      transform: translateX(-20px);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(calc(100vw + 20px));
+      opacity: 0;
+    }
+  }
+
+  @keyframes dataFlowHorizontalReverse {
+    0% {
+      transform: translateX(calc(100vw + 20px));
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(-20px);
+      opacity: 0;
+    }
+  }
+
+  /* Data Flow Pulse Animations - Vertical */
+  .data-pulse-v1 {
+    animation: dataFlowVertical 5s linear infinite;
+  }
+
+  .data-pulse-v2 {
+    animation: dataFlowVerticalReverse 6s linear infinite;
+    animation-delay: 2s;
+  }
+
+  @keyframes dataFlowVertical {
+    0% {
+      transform: translateY(-20px);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(calc(100vh + 20px));
+      opacity: 0;
+    }
+  }
+
+  @keyframes dataFlowVerticalReverse {
+    0% {
+      transform: translateY(calc(100vh + 20px));
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-20px);
+      opacity: 0;
+    }
+  }
+
+  /* Circuit Path Animations */
+  .circuit-path-animate {
+    stroke-dasharray: 200;
+    stroke-dashoffset: 200;
+    animation: circuitDraw 3s ease-in-out infinite;
+  }
+
+  .circuit-path-animate-reverse {
+    stroke-dasharray: 200;
+    stroke-dashoffset: -200;
+    animation: circuitDrawReverse 3s ease-in-out infinite;
+  }
+
+  @keyframes circuitDraw {
+    0%, 100% {
+      stroke-dashoffset: 200;
+      opacity: 0.2;
+    }
+    50% {
+      stroke-dashoffset: 0;
+      opacity: 0.5;
+    }
+  }
+
+  @keyframes circuitDrawReverse {
+    0%, 100% {
+      stroke-dashoffset: -200;
+      opacity: 0.2;
+    }
+    50% {
+      stroke-dashoffset: 0;
+      opacity: 0.5;
+    }
+  }
+
   /* Typing Cursor */
   .typing-cursor::after {
     content: '|';
