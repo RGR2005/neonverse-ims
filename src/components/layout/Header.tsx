@@ -1,8 +1,15 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, ChevronDown, Phone, Mail, User, LogOut } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import logo from "@/assets/tncs-logo.jpg";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const navLinks = [
   { name: "Home", path: "/" },
@@ -18,7 +25,13 @@ const navLinks = [
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
@@ -79,15 +92,34 @@ const Header = () => {
                 </Link>
               ))}
               
-              {/* Login Button */}
+              {/* Login/User Dropdown */}
               {user ? (
-                <Link 
-                  to="/visitor/dashboard" 
-                  className="ml-2 flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors font-medium"
-                >
-                  <User className="w-4 h-4" />
-                  {profile?.name || "Dashboard"}
-                </Link>
+                <DropdownMenu>
+                  <DropdownMenuTrigger className="ml-2 flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors font-medium outline-none">
+                    <User className="w-4 h-4" />
+                    {profile?.name || "Dashboard"}
+                    <ChevronDown className="w-4 h-4" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48 bg-card border-border">
+                    <DropdownMenuItem asChild>
+                      <Link to="/visitor/dashboard" className="flex items-center gap-2 cursor-pointer">
+                        <User className="w-4 h-4" />
+                        Dashboard
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/visitor/profile" className="flex items-center gap-2 cursor-pointer">
+                        <User className="w-4 h-4" />
+                        My Profile
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleSignOut} className="flex items-center gap-2 cursor-pointer text-destructive focus:text-destructive">
+                      <LogOut className="w-4 h-4" />
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : (
                 <Link 
                   to="/auth" 
@@ -131,14 +163,26 @@ const Header = () => {
               
               {/* Auth Link in Mobile Menu */}
               {user ? (
-                <Link
-                  to="/visitor/dashboard"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 px-4 py-3 rounded-lg font-medium text-primary bg-primary/10"
-                >
-                  <User className="w-5 h-5" />
-                  My Dashboard
-                </Link>
+                <>
+                  <Link
+                    to="/visitor/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2 px-4 py-3 rounded-lg font-medium text-primary bg-primary/10"
+                  >
+                    <User className="w-5 h-5" />
+                    My Dashboard
+                  </Link>
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handleSignOut();
+                    }}
+                    className="flex items-center gap-2 px-4 py-3 rounded-lg font-medium text-destructive hover:bg-destructive/10 transition-colors w-full text-left"
+                  >
+                    <LogOut className="w-5 h-5" />
+                    Logout
+                  </button>
+                </>
               ) : (
                 <Link
                   to="/auth"
