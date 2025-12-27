@@ -11,6 +11,8 @@ const navLinks = [
   { name: "Centers", path: "/centers" },
   { name: "Gallery", path: "/gallery" },
   { name: "Contact", path: "/contact" },
+  { name: "Enquire", path: "/enquiry" },
+  { name: "Franchise", path: "/franchise" },
 ];
 
 const Header = () => {
@@ -39,18 +41,6 @@ const Header = () => {
               className="text-primary hover:text-primary/80 transition-colors font-medium hidden sm:inline"
             >
               Verify Certificate
-            </Link>
-            <Link
-              to="/enquiry"
-              className="hidden sm:inline-block px-3 py-1.5 text-xs font-medium border border-primary text-primary rounded-full hover:bg-primary/10 transition-colors"
-            >
-              Enquire Now
-            </Link>
-            <Link
-              to="/franchise"
-              className="hidden sm:inline-block px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-full hover:opacity-90 transition-opacity"
-            >
-              Franchise
             </Link>
             {user ? (
               <Link 
