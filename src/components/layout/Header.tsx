@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, ChevronDown, Phone, Mail } from "lucide-react";
+import { Menu, X, ChevronDown, Phone, Mail, User, LogOut } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import logo from "@/assets/tncs-logo.jpg";
 
 const navLinks = [
@@ -15,6 +16,7 @@ const navLinks = [
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { user, profile, signOut } = useAuth();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
@@ -38,6 +40,23 @@ const Header = () => {
             >
               Verify Certificate
             </Link>
+            {user ? (
+              <Link 
+                to="/visitor/dashboard" 
+                className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+              >
+                <User className="w-4 h-4" />
+                <span className="hidden sm:inline">{profile?.name || "Dashboard"}</span>
+              </Link>
+            ) : (
+              <Link 
+                to="/auth" 
+                className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+              >
+                <User className="w-4 h-4" />
+                <span className="hidden sm:inline">Login</span>
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -120,6 +139,28 @@ const Header = () => {
                   {link.name}
                 </Link>
               ))}
+              
+              {/* Auth Link in Mobile Menu */}
+              {user ? (
+                <Link
+                  to="/visitor/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 px-4 py-3 rounded-lg font-medium text-primary bg-primary/10"
+                >
+                  <User className="w-5 h-5" />
+                  My Dashboard
+                </Link>
+              ) : (
+                <Link
+                  to="/auth"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 px-4 py-3 rounded-lg font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                >
+                  <User className="w-5 h-5" />
+                  Login / Register
+                </Link>
+              )}
+              
               <div className="pt-4 flex flex-col gap-3">
                 <Link
                   to="/enquiry"
