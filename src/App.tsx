@@ -23,6 +23,7 @@ import StudentAdmission from "./pages/StudentAdmission";
 import NotFound from "./pages/NotFound";
 import WhatsAppButton from "./components/WhatsAppButton";
 import AIChatBot from "./components/AIChatBot";
+import ScrollToTop from "./components/ScrollToTop";
 
 const queryClient = new QueryClient();
 
@@ -62,6 +63,7 @@ const App = () => (
             <AnimatedRoutes />
             <AIChatBot />
             <WhatsAppButton />
+            <ScrollToTop />
           </BrowserRouter>
         </AuthProvider>
       </TooltipProvider>
