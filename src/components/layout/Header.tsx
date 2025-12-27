@@ -33,28 +33,40 @@ const Header = () => {
               <span className="hidden sm:inline">info@tncsindia.com</span>
             </a>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <Link 
               to="/verify" 
-              className="text-primary hover:text-primary/80 transition-colors font-medium"
+              className="text-primary hover:text-primary/80 transition-colors font-medium hidden sm:inline"
             >
               Verify Certificate
+            </Link>
+            <Link
+              to="/enquiry"
+              className="hidden sm:inline-block px-3 py-1.5 text-xs font-medium border border-primary text-primary rounded-full hover:bg-primary/10 transition-colors"
+            >
+              Enquire Now
+            </Link>
+            <Link
+              to="/franchise"
+              className="hidden sm:inline-block px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-full hover:opacity-90 transition-opacity"
+            >
+              Franchise
             </Link>
             {user ? (
               <Link 
                 to="/visitor/dashboard" 
-                className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-full hover:bg-primary/20 transition-colors"
               >
                 <User className="w-4 h-4" />
-                <span className="hidden sm:inline">{profile?.name || "Dashboard"}</span>
+                <span className="hidden sm:inline text-xs font-medium">{profile?.name || "Dashboard"}</span>
               </Link>
             ) : (
               <Link 
                 to="/auth" 
-                className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                className="flex items-center gap-2 px-3 py-1.5 bg-primary text-primary-foreground rounded-full hover:bg-primary/90 transition-colors"
               >
                 <User className="w-4 h-4" />
-                <span className="hidden sm:inline">Login</span>
+                <span className="text-xs font-medium">Login</span>
               </Link>
             )}
           </div>
@@ -95,21 +107,6 @@ const Header = () => {
               ))}
             </div>
 
-            {/* CTA Buttons */}
-            <div className="hidden lg:flex items-center gap-3">
-              <Link
-                to="/enquiry"
-                className="btn-neon-outline text-sm"
-              >
-                Enquire Now
-              </Link>
-              <Link
-                to="/franchise"
-                className="btn-neon text-sm"
-              >
-                Franchise
-              </Link>
-            </div>
 
             {/* Mobile Menu Button */}
             <button
