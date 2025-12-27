@@ -287,7 +287,7 @@ const AIChatBot = () => {
         className={`fixed z-[85] transition-all duration-500 ease-out ${
           isExpanded 
             ? "bottom-4 left-4 right-4 top-20 md:left-1/4 md:right-1/4" 
-            : "bottom-24 left-6 w-[400px] max-w-[calc(100vw-48px)]"
+            : "bottom-24 left-6 w-[400px] max-w-[calc(100vw-48px)] h-[600px] max-h-[calc(100vh-120px)]"
         } ${
           isOpen
             ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
@@ -295,7 +295,7 @@ const AIChatBot = () => {
         }`}
       >
         {/* Glass container - Light/Dark mode optimized */}
-        <div className="relative h-full rounded-3xl overflow-hidden flex flex-col bg-gradient-to-b from-white via-slate-50 to-slate-100 dark:from-slate-900/95 dark:via-slate-900/98 dark:to-black/95 border border-slate-200 dark:border-white/10 shadow-[0_20px_70px_-15px] shadow-primary/20 dark:shadow-primary/30">
+        <div className="relative h-full rounded-3xl overflow-hidden flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl shadow-black/20 dark:shadow-primary/20">
           {/* Animated gradient border effect */}
           <div className="absolute inset-0 rounded-3xl p-[1px] bg-gradient-to-br from-primary/30 via-transparent to-secondary/30 dark:from-primary/50 dark:via-transparent dark:to-secondary/50 opacity-60 dark:opacity-50 pointer-events-none" />
           
