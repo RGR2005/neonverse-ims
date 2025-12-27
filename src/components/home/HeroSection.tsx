@@ -1,12 +1,14 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Play, GraduationCap, Users, Building2, Award } from "lucide-react";
+import { useParallax, getParallaxTransform, getParallaxOpacity, getParallaxScale } from "@/hooks/useParallax";
 
 const CircuitBoard3D = lazy(() => import("./CircuitBoard3D"));
 
 const HeroSection = () => {
   const [typedText, setTypedText] = useState("");
   const fullText = "Build Your Future in Technology";
+  const { scrollY, scrollProgress } = useParallax(800);
   
   useEffect(() => {
     let i = 0;
@@ -28,15 +30,33 @@ const HeroSection = () => {
     { icon: Award, value: "15+", label: "Years Excellence" },
   ];
 
+  // Parallax values for different layers
+  const bgParallax = getParallaxTransform(scrollY, 0.3);
+  const circuitParallax = getParallaxTransform(scrollY, 0.15);
+  const contentParallax = getParallaxTransform(scrollY, 0.5);
+  const particleParallax = getParallaxTransform(scrollY, 0.2);
+  const floatingParallax1 = getParallaxTransform(scrollY, 0.4);
+  const floatingParallax2 = getParallaxTransform(scrollY, 0.25);
+  const contentOpacity = getParallaxOpacity(scrollProgress, 0.3, 0.8);
+  const contentScale = getParallaxScale(scrollProgress, 0.9, 1);
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background">
-      {/* 3D Circuit Board Background */}
-      <Suspense fallback={null}>
-        <CircuitBoard3D />
-      </Suspense>
+      {/* 3D Circuit Board Background - Slowest parallax */}
+      <div 
+        className="absolute inset-0 transition-transform duration-100 ease-out"
+        style={{ transform: bgParallax }}
+      >
+        <Suspense fallback={null}>
+          <CircuitBoard3D />
+        </Suspense>
+      </div>
       
       {/* 2D Animated Circuit Board Background (fallback/overlay) */}
-      <div className="absolute inset-0 pointer-events-none">
+      <div 
+        className="absolute inset-0 pointer-events-none transition-transform duration-100 ease-out"
+        style={{ transform: circuitParallax }}
+      >
         {/* Base gradient */}
         <div className="absolute inset-0 bg-gradient-to-br from-background/80 via-background/60 to-background/80" />
         
@@ -155,8 +175,11 @@ const HeroSection = () => {
           <path d="M 100% calc(100% - 120px) L calc(100% - 120px) calc(100% - 120px) L calc(100% - 120px) calc(100% - 60px)" stroke="hsl(var(--primary))" strokeWidth="1.5" fill="none" opacity="0.25" filter="url(#glow)" className="circuit-path-animate-reverse" style={{ animationDelay: '1s' }} />
         </svg>
         
-        {/* Floating circuit elements */}
-        <div className="absolute top-[10%] left-[5%] w-32 h-32 opacity-20">
+        {/* Floating circuit elements with parallax */}
+        <div 
+          className="absolute top-[10%] left-[5%] w-32 h-32 opacity-20 transition-transform duration-100 ease-out"
+          style={{ transform: floatingParallax1 }}
+        >
           <svg viewBox="0 0 100 100" className="w-full h-full animate-float-slow">
             <path d="M10 50 H40 V20 H60 V50 H90" stroke="hsl(var(--primary))" strokeWidth="2" fill="none" />
             <circle cx="40" cy="20" r="3" fill="hsl(var(--primary))" />
@@ -164,7 +187,10 @@ const HeroSection = () => {
           </svg>
         </div>
         
-        <div className="absolute bottom-[15%] right-[8%] w-40 h-40 opacity-20">
+        <div 
+          className="absolute bottom-[15%] right-[8%] w-40 h-40 opacity-20 transition-transform duration-100 ease-out"
+          style={{ transform: floatingParallax2 }}
+        >
           <svg viewBox="0 0 100 100" className="w-full h-full animate-float-slow" style={{ animationDelay: '2s' }}>
             <path d="M10 30 H30 V70 H70 V30 H90" stroke="hsl(var(--secondary))" strokeWidth="2" fill="none" />
             <circle cx="30" cy="70" r="3" fill="hsl(var(--secondary))" />
@@ -172,14 +198,20 @@ const HeroSection = () => {
           </svg>
         </div>
         
-        <div className="absolute top-[60%] left-[10%] w-24 h-24 opacity-15">
+        <div 
+          className="absolute top-[60%] left-[10%] w-24 h-24 opacity-15 transition-transform duration-100 ease-out"
+          style={{ transform: floatingParallax1 }}
+        >
           <svg viewBox="0 0 100 100" className="w-full h-full animate-float-slow" style={{ animationDelay: '3s' }}>
             <path d="M20 50 H50 V20" stroke="hsl(var(--secondary))" strokeWidth="2" fill="none" />
             <circle cx="50" cy="20" r="3" fill="hsl(var(--secondary))" />
           </svg>
         </div>
         
-        <div className="absolute top-[25%] right-[15%] w-28 h-28 opacity-15">
+        <div 
+          className="absolute top-[25%] right-[15%] w-28 h-28 opacity-15 transition-transform duration-100 ease-out"
+          style={{ transform: floatingParallax2 }}
+        >
           <svg viewBox="0 0 100 100" className="w-full h-full animate-float-slow" style={{ animationDelay: '1.5s' }}>
             <path d="M80 50 H50 V80" stroke="hsl(var(--primary))" strokeWidth="2" fill="none" />
             <circle cx="50" cy="80" r="3" fill="hsl(var(--primary))" />
@@ -190,8 +222,11 @@ const HeroSection = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-background/90" />
       </div>
 
-      {/* Animated Glowing Particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {/* Animated Glowing Particles with parallax */}
+      <div 
+        className="absolute inset-0 overflow-hidden pointer-events-none transition-transform duration-100 ease-out"
+        style={{ transform: particleParallax }}
+      >
         {[...Array(30)].map((_, i) => (
           <div
             key={i}
@@ -211,8 +246,14 @@ const HeroSection = () => {
         ))}
       </div>
 
-      {/* Content */}
-      <div className="container mx-auto px-4 py-32 relative z-10">
+      {/* Content with parallax */}
+      <div 
+        className="container mx-auto px-4 py-32 relative z-10 transition-all duration-100 ease-out"
+        style={{ 
+          transform: `${contentParallax} scale(${contentScale})`,
+          opacity: contentOpacity 
+        }}
+      >
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
           <div 
