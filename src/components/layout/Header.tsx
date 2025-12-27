@@ -39,7 +39,7 @@ const Header = () => {
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
       {/* Top Bar */}
-      <div className="bg-card/80 backdrop-blur-md border-b border-border/50 py-2">
+      <div className="bg-white/80 dark:bg-card/80 backdrop-blur-md border-b border-border/50 py-2 shadow-sm">
         <div className="container mx-auto px-4 flex justify-between items-center text-sm">
           <div className="flex items-center gap-6">
             <a href="tel:+919876543210" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
@@ -64,7 +64,7 @@ const Header = () => {
       </div>
 
       {/* Main Navigation */}
-      <nav className="bg-background/90 backdrop-blur-xl border-b border-border/30">
+      <nav className="bg-white/95 dark:bg-background/90 backdrop-blur-xl border-b border-border/30 shadow-sm dark:shadow-none">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-20">
             {/* Logo */}
@@ -153,7 +153,7 @@ const Header = () => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-card/95 backdrop-blur-xl border-t border-border/30 animate-fade-in">
+          <div className="lg:hidden bg-white/98 dark:bg-card/95 backdrop-blur-xl border-t border-border/30 animate-fade-in shadow-lg dark:shadow-none">
             <div className="container mx-auto px-4 py-4 space-y-2">
               {navLinks.map((link) => (
                 <Link
