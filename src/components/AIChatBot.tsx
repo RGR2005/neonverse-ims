@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { MessageCircle, X, Send, Loader2, Bot, User, Sparkles, Zap, RotateCcw } from "lucide-react";
+import { MessageCircle, X, Send, Loader2, Bot, User, Sparkles, Zap, RotateCcw, Minimize2, Maximize2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface Message {
@@ -12,6 +12,7 @@ const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
 
 const AIChatBot = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
@@ -88,7 +89,6 @@ const AIChatBot = () => {
       const decoder = new TextDecoder();
       let buffer = "";
 
-      // Add empty assistant message that we'll update
       setMessages((prev) => [...prev, { role: "assistant", content: "", timestamp: new Date() }]);
 
       while (true) {
@@ -97,7 +97,6 @@ const AIChatBot = () => {
 
         buffer += decoder.decode(value, { stream: true });
 
-        // Process complete lines
         let newlineIndex: number;
         while ((newlineIndex = buffer.indexOf("\n")) !== -1) {
           let line = buffer.slice(0, newlineIndex);
@@ -126,14 +125,12 @@ const AIChatBot = () => {
               });
             }
           } catch {
-            // Incomplete JSON, put it back and wait for more data
             buffer = line + "\n" + buffer;
             break;
           }
         }
       }
 
-      // Handle any remaining buffer
       if (buffer.trim()) {
         for (let raw of buffer.split("\n")) {
           if (!raw) continue;
@@ -158,14 +155,13 @@ const AIChatBot = () => {
               });
             }
           } catch {
-            /* ignore partial leftovers */
+            /* ignore */
           }
         }
       }
     } catch (error) {
       console.error("Chat error:", error);
       toast.error(error instanceof Error ? error.message : "Failed to send message");
-      // Remove the empty assistant message on error
       setMessages((prev) => prev.filter((m) => m.content !== ""));
     } finally {
       setIsLoading(false);
@@ -180,127 +176,155 @@ const AIChatBot = () => {
   };
 
   const quickQuestions = [
-    { icon: "📚", text: "What courses do you offer?" },
-    { icon: "💰", text: "What is the fee for DCA?" },
-    { icon: "📝", text: "How to apply for admission?" },
-    { icon: "💼", text: "Do you provide placement?" },
+    { icon: "📚", text: "What courses do you offer?", color: "from-emerald-500/20 to-teal-500/20" },
+    { icon: "💰", text: "What is the fee for DCA?", color: "from-amber-500/20 to-orange-500/20" },
+    { icon: "📝", text: "How to apply for admission?", color: "from-blue-500/20 to-indigo-500/20" },
+    { icon: "💼", text: "Do you provide placement?", color: "from-purple-500/20 to-pink-500/20" },
   ];
 
   const formatTime = (date: Date) => {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
   return (
     <>
-      {/* Backdrop */}
+      {/* Premium Backdrop with blur */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-background/60 backdrop-blur-md z-[80] transition-opacity duration-300"
+          className="fixed inset-0 bg-black/40 backdrop-blur-lg z-[80] transition-all duration-500"
           onClick={() => setIsOpen(false)}
         />
       )}
 
-      {/* Chat Window */}
+      {/* Enterprise Chat Window */}
       <div
-        className={`fixed bottom-24 left-6 z-[85] w-[380px] max-w-[calc(100vw-48px)] transition-all duration-500 ease-out ${
+        className={`fixed z-[85] transition-all duration-500 ease-out ${
+          isExpanded 
+            ? "bottom-4 left-4 right-4 top-20 md:left-1/4 md:right-1/4" 
+            : "bottom-24 left-6 w-[400px] max-w-[calc(100vw-48px)]"
+        } ${
           isOpen
             ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
             : "opacity-0 translate-y-8 scale-95 pointer-events-none"
         }`}
       >
-        <div className="rounded-3xl overflow-hidden shadow-2xl shadow-primary/20 flex flex-col max-h-[75vh] border border-border/50 bg-card">
+        {/* Glass container */}
+        <div className="relative h-full rounded-3xl overflow-hidden flex flex-col bg-gradient-to-b from-slate-900/95 via-slate-900/98 to-black/95 border border-white/10 shadow-[0_0_60px_-12px] shadow-primary/30">
+          {/* Animated gradient border effect */}
+          <div className="absolute inset-0 rounded-3xl p-[1px] bg-gradient-to-br from-primary/50 via-transparent to-secondary/50 opacity-50 pointer-events-none" />
+          
+          {/* Ambient glow effects */}
+          <div className="absolute -top-32 -left-32 w-64 h-64 bg-primary/20 rounded-full blur-[100px] pointer-events-none" />
+          <div className="absolute -bottom-32 -right-32 w-64 h-64 bg-secondary/20 rounded-full blur-[100px] pointer-events-none" />
+
           {/* Header */}
-          <div className="relative bg-gradient-to-r from-primary via-primary/90 to-secondary px-5 py-4 flex items-center justify-between flex-shrink-0">
-            {/* Animated background pattern */}
-            <div className="absolute inset-0 opacity-20">
-              <div className="absolute top-0 left-0 w-32 h-32 bg-white/20 rounded-full blur-3xl animate-pulse" />
-              <div className="absolute bottom-0 right-0 w-24 h-24 bg-white/10 rounded-full blur-2xl animate-pulse" style={{ animationDelay: '1s' }} />
-            </div>
-            
-            <div className="flex items-center gap-3 relative z-10">
+          <div className="relative px-5 py-4 flex items-center justify-between flex-shrink-0 border-b border-white/5">
+            <div className="flex items-center gap-4">
+              {/* Animated Avatar */}
               <div className="relative">
-                <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30 shadow-lg">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary via-primary/80 to-secondary flex items-center justify-center shadow-lg shadow-primary/30">
                   <Sparkles className="w-6 h-6 text-white" />
                 </div>
-                <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-primary animate-pulse" />
+                {/* Pulse ring */}
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary to-secondary animate-ping opacity-20" />
+                {/* Status indicator */}
+                <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 rounded-full border-2 border-slate-900 shadow-lg shadow-emerald-500/50" />
               </div>
+              
               <div>
-                <h4 className="font-bold text-white text-base flex items-center gap-2">
+                <h4 className="font-bold text-white text-base tracking-tight flex items-center gap-2">
                   TNCS AI Assistant
-                  <Zap className="w-4 h-4 text-yellow-300" />
+                  <span className="px-2 py-0.5 text-[10px] font-semibold bg-gradient-to-r from-primary/20 to-secondary/20 text-primary rounded-full border border-primary/30">
+                    PRO
+                  </span>
                 </h4>
-                <p className="text-xs text-white/80 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 bg-green-400 rounded-full" />
-                  Always here to help
+                <p className="text-xs text-white/50 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                  Online • Ready to assist
                 </p>
               </div>
             </div>
-            
-            <div className="flex items-center gap-2 relative z-10">
+
+            <div className="flex items-center gap-1">
               <button
                 onClick={resetChat}
-                className="p-2 rounded-xl hover:bg-white/20 transition-all duration-200 group"
-                title="Reset chat"
+                className="p-2.5 rounded-xl hover:bg-white/5 transition-all duration-200 group"
+                title="Reset conversation"
               >
-                <RotateCcw className="w-4 h-4 text-white/80 group-hover:text-white group-hover:rotate-180 transition-all duration-300" />
+                <RotateCcw className="w-4 h-4 text-white/40 group-hover:text-white group-hover:rotate-180 transition-all duration-500" />
+              </button>
+              <button
+                onClick={() => setIsExpanded(!isExpanded)}
+                className="p-2.5 rounded-xl hover:bg-white/5 transition-all duration-200 group hidden md:flex"
+                title={isExpanded ? "Minimize" : "Maximize"}
+              >
+                {isExpanded ? (
+                  <Minimize2 className="w-4 h-4 text-white/40 group-hover:text-white transition-colors" />
+                ) : (
+                  <Maximize2 className="w-4 h-4 text-white/40 group-hover:text-white transition-colors" />
+                )}
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-2 rounded-xl hover:bg-white/20 transition-all duration-200"
+                className="p-2.5 rounded-xl hover:bg-white/5 transition-all duration-200 group"
               >
-                <X className="w-5 h-5 text-white" />
+                <X className="w-5 h-5 text-white/40 group-hover:text-white transition-colors" />
               </button>
             </div>
           </div>
 
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-[320px] bg-gradient-to-b from-card to-muted/30">
+          {/* Messages Area */}
+          <div className={`flex-1 overflow-y-auto p-5 space-y-5 ${isExpanded ? "min-h-0" : "min-h-[340px]"} scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent`}>
             {messages.map((message, index) => (
               <div
                 key={index}
                 className={`flex gap-3 animate-fade-in ${message.role === "user" ? "flex-row-reverse" : ""}`}
-                style={{ animationDelay: `${index * 50}ms` }}
+                style={{ animationDelay: `${index * 30}ms` }}
               >
+                {/* Avatar */}
                 <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md transition-transform hover:scale-110 ${
-                    message.role === "user" 
-                      ? "bg-gradient-to-br from-primary to-primary/80" 
-                      : "bg-gradient-to-br from-secondary/80 to-secondary/60"
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg ${
+                    message.role === "user"
+                      ? "bg-gradient-to-br from-primary to-primary/80 shadow-primary/20"
+                      : "bg-gradient-to-br from-slate-700 to-slate-800 shadow-black/20"
                   }`}
                 >
                   {message.role === "user" ? (
-                    <User className="w-4 h-4 text-primary-foreground" />
+                    <User className="w-4 h-4 text-white" />
                   ) : (
-                    <Bot className="w-4 h-4 text-secondary-foreground" />
+                    <Bot className="w-4 h-4 text-primary" />
                   )}
                 </div>
-                <div className={`flex flex-col gap-1 max-w-[75%] ${message.role === "user" ? "items-end" : "items-start"}`}>
+
+                {/* Message Bubble */}
+                <div className={`flex flex-col gap-1.5 max-w-[80%] ${message.role === "user" ? "items-end" : "items-start"}`}>
                   <div
-                    className={`rounded-2xl px-4 py-3 shadow-sm ${
+                    className={`rounded-2xl px-4 py-3 ${
                       message.role === "user"
-                        ? "bg-gradient-to-br from-primary to-primary/90 text-primary-foreground rounded-tr-md"
-                        : "bg-card border border-border/50 text-foreground rounded-tl-md"
+                        ? "bg-gradient-to-br from-primary to-primary/90 text-white rounded-tr-md shadow-lg shadow-primary/20"
+                        : "bg-white/5 backdrop-blur-sm text-white/90 rounded-tl-md border border-white/5"
                     }`}
                   >
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                    <p className="text-sm leading-relaxed">{message.content}</p>
                   </div>
-                  <span className="text-[10px] text-muted-foreground px-2">
+                  <span className="text-[10px] text-white/30 px-1 font-medium">
                     {formatTime(message.timestamp)}
                   </span>
                 </div>
               </div>
             ))}
 
+            {/* Typing Indicator */}
             {isLoading && messages[messages.length - 1]?.content === "" && (
               <div className="flex gap-3 animate-fade-in">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-secondary/80 to-secondary/60 flex items-center justify-center flex-shrink-0 shadow-md">
-                  <Bot className="w-4 h-4 text-secondary-foreground" />
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center flex-shrink-0 shadow-lg shadow-black/20">
+                  <Bot className="w-4 h-4 text-primary" />
                 </div>
-                <div className="bg-card border border-border/50 rounded-2xl rounded-tl-md px-4 py-3 shadow-sm">
+                <div className="bg-white/5 backdrop-blur-sm rounded-2xl rounded-tl-md px-4 py-3 border border-white/5">
                   <div className="flex gap-1.5 items-center">
                     <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-2 h-2 bg-primary/80 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                    <span className="w-2 h-2 bg-primary/70 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                    <span className="w-2 h-2 bg-primary/40 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
                   </div>
                 </div>
               </div>
@@ -311,9 +335,9 @@ const AIChatBot = () => {
 
           {/* Quick Questions */}
           {messages.length <= 2 && (
-            <div className="px-4 py-3 flex-shrink-0 bg-muted/30 border-t border-border/30">
-              <p className="text-xs font-medium text-muted-foreground mb-2.5 flex items-center gap-1.5">
-                <Zap className="w-3 h-3 text-primary" />
+            <div className="px-5 py-4 flex-shrink-0 border-t border-white/5">
+              <p className="text-xs font-medium text-white/40 mb-3 flex items-center gap-2">
+                <Zap className="w-3.5 h-3.5 text-primary" />
                 Quick questions
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -324,19 +348,19 @@ const AIChatBot = () => {
                       setInputValue(q.text);
                       inputRef.current?.focus();
                     }}
-                    className="text-xs px-3 py-2.5 rounded-xl bg-card text-foreground border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all duration-200 text-left flex items-center gap-2 group"
+                    className={`text-xs px-3 py-3 rounded-xl bg-gradient-to-br ${q.color} text-white/80 border border-white/5 hover:border-primary/30 hover:bg-white/5 transition-all duration-300 text-left flex items-center gap-2.5 group backdrop-blur-sm`}
                   >
-                    <span className="text-base group-hover:scale-110 transition-transform">{q.icon}</span>
-                    <span className="line-clamp-1">{q.text}</span>
+                    <span className="text-base group-hover:scale-125 transition-transform duration-300">{q.icon}</span>
+                    <span className="line-clamp-1 font-medium">{q.text}</span>
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Input */}
-          <div className="p-4 border-t border-border/50 flex-shrink-0 bg-card">
-            <div className="flex gap-3 items-end">
+          {/* Input Area */}
+          <div className="p-4 border-t border-white/5 flex-shrink-0 bg-black/20">
+            <div className="flex gap-3 items-center">
               <div className="flex-1 relative">
                 <input
                   ref={inputRef}
@@ -346,61 +370,73 @@ const AIChatBot = () => {
                   onKeyDown={handleKeyDown}
                   placeholder="Ask me anything..."
                   disabled={isLoading}
-                  className="w-full px-4 py-3 pr-12 rounded-2xl bg-muted/50 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200 text-sm disabled:opacity-50"
+                  className="w-full px-5 py-3.5 rounded-2xl bg-white/5 border border-white/10 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition-all duration-300 text-sm disabled:opacity-50 backdrop-blur-sm"
                 />
               </div>
               <button
                 onClick={sendMessage}
                 disabled={isLoading || !inputValue.trim()}
-                className="p-3 rounded-2xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground hover:shadow-lg hover:shadow-primary/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none group"
+                className="relative p-3.5 rounded-2xl bg-gradient-to-r from-primary to-primary/90 text-white transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed group overflow-hidden shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:scale-105 active:scale-95"
               >
+                {/* Button glow */}
+                <div className="absolute inset-0 bg-gradient-to-r from-primary to-secondary opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 {isLoading ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-5 h-5 animate-spin relative z-10" />
                 ) : (
-                  <Send className="w-5 h-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  <Send className="w-5 h-5 relative z-10 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 )}
               </button>
             </div>
-            <p className="text-[10px] text-muted-foreground text-center mt-2">
+            <p className="text-[10px] text-white/20 text-center mt-3 font-medium tracking-wide">
               Powered by TNCS AI • Your learning companion
             </p>
           </div>
         </div>
       </div>
 
-      {/* Floating Button */}
+      {/* Premium Floating Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-6 left-6 z-[85] w-16 h-16 rounded-2xl bg-gradient-to-br from-primary via-primary/90 to-secondary text-white shadow-xl shadow-primary/30 flex items-center justify-center transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-primary/40 group ${
-          isOpen ? "rotate-0 rounded-full" : ""
+        className={`fixed bottom-6 left-6 z-[85] w-16 h-16 rounded-full flex items-center justify-center transition-all duration-500 group ${
+          isOpen ? "scale-90" : "hover:scale-110"
         }`}
         aria-label="Open AI Chat"
       >
-        <div className={`transition-all duration-300 ${isOpen ? 'rotate-90 scale-110' : 'group-hover:scale-110'}`}>
+        {/* Outer glow ring */}
+        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary via-primary/80 to-secondary opacity-100 blur-md group-hover:blur-lg transition-all duration-300" />
+        
+        {/* Button background */}
+        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary via-primary/90 to-secondary shadow-2xl shadow-primary/40" />
+        
+        {/* Glass overlay */}
+        <div className="absolute inset-0.5 rounded-full bg-gradient-to-br from-white/20 to-transparent opacity-50" />
+        
+        {/* Icon */}
+        <div className={`relative z-10 transition-all duration-500 ${isOpen ? "rotate-180" : ""}`}>
           {isOpen ? (
-            <X className="w-7 h-7" />
+            <X className="w-7 h-7 text-white drop-shadow-lg" />
           ) : (
-            <MessageCircle className="w-7 h-7" />
+            <MessageCircle className="w-7 h-7 text-white drop-shadow-lg" />
           )}
         </div>
-        
-        {/* Glow effect */}
-        <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary to-secondary opacity-0 group-hover:opacity-50 blur-xl transition-opacity duration-300" />
       </button>
 
-      {/* Pulse Animation Ring */}
+      {/* Animated Rings */}
       {!isOpen && (
         <>
-          <div className="fixed bottom-6 left-6 z-[84] w-16 h-16 rounded-2xl bg-primary/50 animate-ping pointer-events-none" />
-          <div className="fixed bottom-6 left-6 z-[83] w-16 h-16 rounded-2xl border-2 border-primary/30 animate-pulse pointer-events-none" />
+          <div className="fixed bottom-6 left-6 z-[84] w-16 h-16 rounded-full border-2 border-primary/50 animate-ping pointer-events-none" />
+          <div className="fixed bottom-6 left-6 z-[83] w-16 h-16 rounded-full border border-primary/20 animate-pulse pointer-events-none" style={{ animationDuration: "2s" }} />
         </>
       )}
 
-      {/* Floating notification badge */}
+      {/* AI Badge */}
       {!isOpen && (
-        <div className="fixed bottom-[76px] left-[60px] z-[86] pointer-events-none animate-bounce">
-          <div className="bg-secondary text-secondary-foreground text-[10px] font-bold px-2 py-1 rounded-full shadow-lg">
-            AI
+        <div className="fixed bottom-[78px] left-[58px] z-[86] pointer-events-none">
+          <div className="relative">
+            <div className="absolute inset-0 bg-secondary rounded-full blur-md opacity-50" />
+            <div className="relative bg-gradient-to-r from-secondary to-secondary/90 text-white text-[9px] font-bold px-2.5 py-1 rounded-full shadow-lg shadow-secondary/30 border border-white/20">
+              AI
+            </div>
           </div>
         </div>
       )}
