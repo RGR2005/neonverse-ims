@@ -28,6 +28,7 @@ const moreLinks = [
   { name: "Enquire Now", path: "/enquiry", icon: HelpCircle },
   { name: "Franchise", path: "/franchise", icon: FileText },
   { name: "Verify Certificate", path: "/verify", icon: Shield },
+  { name: "FAQ", path: "/faq", icon: HelpCircle },
   { name: "Privacy Policy", path: "/privacy", icon: Shield },
   { name: "Terms of Service", path: "/terms", icon: FileText },
 ];
