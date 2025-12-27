@@ -170,10 +170,22 @@ const StudentAdmission = () => {
           .eq("status", "approved");
         
         if (error) throw error;
-        setFranchises(data || []);
+        
+        // If no approved franchises, show demo centers
+        if (!data || data.length === 0) {
+          setFranchises([
+            { id: "demo-1", institution_name: "TNCS Chennai Central", city: "Chennai", state: "Tamil Nadu", status: "approved" },
+            { id: "demo-2", institution_name: "TNCS Bangalore Main", city: "Bangalore", state: "Karnataka", status: "approved" },
+            { id: "demo-3", institution_name: "TNCS Mumbai Hub", city: "Mumbai", state: "Maharashtra", status: "approved" },
+            { id: "demo-4", institution_name: "TNCS Delhi NCR", city: "Delhi", state: "Delhi", status: "approved" },
+            { id: "demo-5", institution_name: "TNCS Hyderabad", city: "Hyderabad", state: "Telangana", status: "approved" },
+          ]);
+        } else {
+          setFranchises(data);
+        }
       } catch (error) {
         console.error("Error fetching franchises:", error);
-        // Add mock data for demo
+        // Add mock data for demo on error
         setFranchises([
           { id: "demo-1", institution_name: "TNCS Chennai Central", city: "Chennai", state: "Tamil Nadu", status: "approved" },
           { id: "demo-2", institution_name: "TNCS Bangalore Main", city: "Bangalore", state: "Karnataka", status: "approved" },
