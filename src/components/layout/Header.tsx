@@ -42,23 +42,6 @@ const Header = () => {
             >
               Verify Certificate
             </Link>
-            {user ? (
-              <Link 
-                to="/visitor/dashboard" 
-                className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-full hover:bg-primary/20 transition-colors"
-              >
-                <User className="w-4 h-4" />
-                <span className="hidden sm:inline text-xs font-medium">{profile?.name || "Dashboard"}</span>
-              </Link>
-            ) : (
-              <Link 
-                to="/auth" 
-                className="flex items-center gap-2 px-3 py-1.5 bg-primary text-primary-foreground rounded-full hover:bg-primary/90 transition-colors"
-              >
-                <User className="w-4 h-4" />
-                <span className="text-xs font-medium">Login</span>
-              </Link>
-            )}
           </div>
         </div>
       </div>
@@ -95,6 +78,25 @@ const Header = () => {
                   {link.name}
                 </Link>
               ))}
+              
+              {/* Login Button */}
+              {user ? (
+                <Link 
+                  to="/visitor/dashboard" 
+                  className="ml-2 flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors font-medium"
+                >
+                  <User className="w-4 h-4" />
+                  {profile?.name || "Dashboard"}
+                </Link>
+              ) : (
+                <Link 
+                  to="/auth" 
+                  className="ml-2 flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
+                >
+                  <User className="w-4 h-4" />
+                  Login
+                </Link>
+              )}
             </div>
 
 
