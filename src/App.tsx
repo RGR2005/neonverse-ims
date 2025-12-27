@@ -24,6 +24,7 @@ import NotFound from "./pages/NotFound";
 import WhatsAppButton from "./components/WhatsAppButton";
 import AIChatBot from "./components/AIChatBot";
 import ScrollToTop from "./components/ScrollToTop";
+import FloatingContact from "./components/FloatingContact";
 
 const queryClient = new QueryClient();
 
@@ -64,6 +65,7 @@ const App = () => (
             <AIChatBot />
             <WhatsAppButton />
             <ScrollToTop />
+            <FloatingContact />
           </BrowserRouter>
         </AuthProvider>
       </TooltipProvider>
