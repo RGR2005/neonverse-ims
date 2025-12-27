@@ -8,6 +8,7 @@ import {
   Laptop,
   Globe
 } from "lucide-react";
+import { useScrollAnimation, useStaggerAnimation, getAnimationClasses } from "@/hooks/useScrollAnimation";
 
 const features = [
   {
@@ -61,6 +62,12 @@ const features = [
 ];
 
 const FeaturesSection = () => {
+  const { ref: headerRef, isVisible: headerVisible } = useScrollAnimation({ threshold: 0.2 });
+  const { ref: gridRef, isVisible: gridVisible, getStaggerDelay } = useStaggerAnimation(features.length, { 
+    threshold: 0.1,
+    staggerDelay: 0.1 
+  });
+
   const getColorClasses = (color: string) => {
     const colors: Record<string, { bg: string; text: string; glow: string }> = {
       primary: {
@@ -94,7 +101,10 @@ const FeaturesSection = () => {
 
       <div className="container mx-auto px-4 relative z-10">
         {/* Section Header */}
-        <div className="text-center mb-16">
+        <div 
+          ref={headerRef as React.RefObject<HTMLDivElement>}
+          className={`text-center mb-16 ${getAnimationClasses(headerVisible, "fade-up")}`}
+        >
           <span className="section-badge mb-4 inline-flex">
             <Award className="w-4 h-4" />
             Why Choose Us
@@ -109,13 +119,17 @@ const FeaturesSection = () => {
         </div>
 
         {/* Features Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div 
+          ref={gridRef as React.RefObject<HTMLDivElement>}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
           {features.map((feature, index) => {
             const colors = getColorClasses(feature.color);
             return (
               <div
                 key={index}
-                className={`glass-card p-6 text-center group cursor-default transition-all duration-300 ${colors.glow}`}
+                className={`glass-card p-6 text-center group cursor-default transition-all duration-500 ${colors.glow} ${getAnimationClasses(gridVisible, "scale")}`}
+                style={getStaggerDelay(index)}
               >
                 <div className={`w-16 h-16 rounded-2xl ${colors.bg} mx-auto mb-4 flex items-center justify-center transition-all duration-300 group-hover:scale-110`}>
                   <feature.icon className={`w-8 h-8 ${colors.text}`} />

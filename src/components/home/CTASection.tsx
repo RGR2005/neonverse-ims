@@ -1,7 +1,14 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Phone, MessageCircle } from "lucide-react";
+import { useScrollAnimation, useStaggerAnimation, getAnimationClasses } from "@/hooks/useScrollAnimation";
 
 const CTASection = () => {
+  const { ref: contentRef, isVisible: contentVisible } = useScrollAnimation({ threshold: 0.2 });
+  const { ref: badgesRef, isVisible: badgesVisible, getStaggerDelay } = useStaggerAnimation(3, {
+    threshold: 0.3,
+    staggerDelay: 0.15
+  });
+
   return (
     <section className="py-24 relative overflow-hidden">
       {/* Background */}
@@ -13,7 +20,10 @@ const CTASection = () => {
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-secondary/20 rounded-full blur-3xl" />
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="max-w-4xl mx-auto text-center">
+        <div 
+          ref={contentRef as React.RefObject<HTMLDivElement>}
+          className={`max-w-4xl mx-auto text-center ${getAnimationClasses(contentVisible, "fade-up")}`}
+        >
           {/* Heading */}
           <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
             Ready to Start Your{" "}
@@ -46,19 +56,24 @@ const CTASection = () => {
           </div>
 
           {/* Trust Badges */}
-          <div className="mt-12 flex flex-wrap justify-center gap-8 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-success rounded-full" />
-              No Registration Fees
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-success rounded-full" />
-              EMI Available
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-success rounded-full" />
-              100% Placement Support
-            </div>
+          <div 
+            ref={badgesRef as React.RefObject<HTMLDivElement>}
+            className="mt-12 flex flex-wrap justify-center gap-8 text-sm text-muted-foreground"
+          >
+            {[
+              "No Registration Fees",
+              "EMI Available", 
+              "100% Placement Support"
+            ].map((badge, index) => (
+              <div 
+                key={badge}
+                className={`flex items-center gap-2 ${getAnimationClasses(badgesVisible, "fade-up")}`}
+                style={getStaggerDelay(index)}
+              >
+                <div className="w-2 h-2 bg-success rounded-full" />
+                {badge}
+              </div>
+            ))}
           </div>
         </div>
       </div>
