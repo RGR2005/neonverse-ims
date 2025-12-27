@@ -254,6 +254,263 @@ export type Database = {
         }
         Relationships: []
       }
+      student_enrollments: {
+        Row: {
+          actual_end_date: string | null
+          batch_name: string | null
+          batch_timing: string | null
+          certificate_issued_date: string | null
+          certificate_no: string | null
+          certificate_url: string | null
+          course_duration: string
+          course_fee: number
+          course_name: string
+          created_at: string | null
+          enrollment_date: string | null
+          expected_end_date: string | null
+          fee_discount: number | null
+          fee_paid: number | null
+          final_percentage: number | null
+          franchise_id: string | null
+          grade: string | null
+          id: string
+          payment_mode: string | null
+          payment_status: string | null
+          progress_percentage: number | null
+          start_date: string | null
+          status: string | null
+          student_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          actual_end_date?: string | null
+          batch_name?: string | null
+          batch_timing?: string | null
+          certificate_issued_date?: string | null
+          certificate_no?: string | null
+          certificate_url?: string | null
+          course_duration: string
+          course_fee: number
+          course_name: string
+          created_at?: string | null
+          enrollment_date?: string | null
+          expected_end_date?: string | null
+          fee_discount?: number | null
+          fee_paid?: number | null
+          final_percentage?: number | null
+          franchise_id?: string | null
+          grade?: string | null
+          id?: string
+          payment_mode?: string | null
+          payment_status?: string | null
+          progress_percentage?: number | null
+          start_date?: string | null
+          status?: string | null
+          student_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          actual_end_date?: string | null
+          batch_name?: string | null
+          batch_timing?: string | null
+          certificate_issued_date?: string | null
+          certificate_no?: string | null
+          certificate_url?: string | null
+          course_duration?: string
+          course_fee?: number
+          course_name?: string
+          created_at?: string | null
+          enrollment_date?: string | null
+          expected_end_date?: string | null
+          fee_discount?: number | null
+          fee_paid?: number | null
+          final_percentage?: number | null
+          franchise_id?: string | null
+          grade?: string | null
+          id?: string
+          payment_mode?: string | null
+          payment_status?: string | null
+          progress_percentage?: number | null
+          start_date?: string | null
+          status?: string | null
+          student_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_enrollments_franchise_id_fkey"
+            columns: ["franchise_id"]
+            isOneToOne: false
+            referencedRelation: "franchise_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_enrollments_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      students: {
+        Row: {
+          aadhar_number: string | null
+          aadhar_url: string | null
+          address: string
+          admission_date: string | null
+          alt_mobile: string | null
+          blood_group: string | null
+          board_university: string | null
+          category: string | null
+          city: string
+          country: string | null
+          created_at: string | null
+          district: string | null
+          dob: string
+          email: string
+          enrollment_no: string | null
+          father_name: string
+          first_name: string
+          franchise_id: string | null
+          gender: string
+          highest_qualification: string
+          id: string
+          id_proof_url: string | null
+          last_name: string
+          marksheet_url: string | null
+          mobile: string
+          mother_name: string | null
+          nationality: string | null
+          pan_number: string | null
+          passing_year: number | null
+          percentage: number | null
+          permanent_address: string | null
+          permanent_city: string | null
+          permanent_pincode: string | null
+          permanent_state: string | null
+          photo_url: string | null
+          pincode: string
+          qualification_details: Json | null
+          religion: string | null
+          remarks: string | null
+          school_college: string | null
+          signature_url: string | null
+          state: string
+          status: string | null
+          taluka: string | null
+          updated_at: string | null
+          user_id: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          aadhar_number?: string | null
+          aadhar_url?: string | null
+          address: string
+          admission_date?: string | null
+          alt_mobile?: string | null
+          blood_group?: string | null
+          board_university?: string | null
+          category?: string | null
+          city: string
+          country?: string | null
+          created_at?: string | null
+          district?: string | null
+          dob: string
+          email: string
+          enrollment_no?: string | null
+          father_name: string
+          first_name: string
+          franchise_id?: string | null
+          gender: string
+          highest_qualification: string
+          id?: string
+          id_proof_url?: string | null
+          last_name: string
+          marksheet_url?: string | null
+          mobile: string
+          mother_name?: string | null
+          nationality?: string | null
+          pan_number?: string | null
+          passing_year?: number | null
+          percentage?: number | null
+          permanent_address?: string | null
+          permanent_city?: string | null
+          permanent_pincode?: string | null
+          permanent_state?: string | null
+          photo_url?: string | null
+          pincode: string
+          qualification_details?: Json | null
+          religion?: string | null
+          remarks?: string | null
+          school_college?: string | null
+          signature_url?: string | null
+          state: string
+          status?: string | null
+          taluka?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          aadhar_number?: string | null
+          aadhar_url?: string | null
+          address?: string
+          admission_date?: string | null
+          alt_mobile?: string | null
+          blood_group?: string | null
+          board_university?: string | null
+          category?: string | null
+          city?: string
+          country?: string | null
+          created_at?: string | null
+          district?: string | null
+          dob?: string
+          email?: string
+          enrollment_no?: string | null
+          father_name?: string
+          first_name?: string
+          franchise_id?: string | null
+          gender?: string
+          highest_qualification?: string
+          id?: string
+          id_proof_url?: string | null
+          last_name?: string
+          marksheet_url?: string | null
+          mobile?: string
+          mother_name?: string | null
+          nationality?: string | null
+          pan_number?: string | null
+          passing_year?: number | null
+          percentage?: number | null
+          permanent_address?: string | null
+          permanent_city?: string | null
+          permanent_pincode?: string | null
+          permanent_state?: string | null
+          photo_url?: string | null
+          pincode?: string
+          qualification_details?: Json | null
+          religion?: string | null
+          remarks?: string | null
+          school_college?: string | null
+          signature_url?: string | null
+          state?: string
+          status?: string | null
+          taluka?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "students_franchise_id_fkey"
+            columns: ["franchise_id"]
+            isOneToOne: false
+            referencedRelation: "franchise_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string | null

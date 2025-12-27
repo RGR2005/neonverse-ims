@@ -17,6 +17,7 @@ import Verify from "./pages/Verify";
 import Auth from "./pages/Auth";
 import VisitorDashboard from "./pages/VisitorDashboard";
 import VisitorProfile from "./pages/VisitorProfile";
+import StudentAdmission from "./pages/StudentAdmission";
 import NotFound from "./pages/NotFound";
 import WhatsAppButton from "./components/WhatsAppButton";
 import AIChatBot from "./components/AIChatBot";
@@ -44,6 +45,7 @@ const App = () => (
               <Route path="/auth" element={<Auth />} />
               <Route path="/visitor/dashboard" element={<VisitorDashboard />} />
               <Route path="/visitor/profile" element={<VisitorProfile />} />
+              <Route path="/admission" element={<StudentAdmission />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
