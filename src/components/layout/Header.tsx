@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const navLinks = [
   { name: "Home", path: "/" },
@@ -95,9 +96,14 @@ const Header = () => {
               {/* Login/User Dropdown */}
               {user ? (
                 <DropdownMenu>
-                  <DropdownMenuTrigger className="ml-2 flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors font-medium outline-none">
-                    <User className="w-4 h-4" />
-                    {profile?.name || "Dashboard"}
+                  <DropdownMenuTrigger className="ml-2 flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors font-medium outline-none">
+                    <Avatar className="w-7 h-7 border border-primary/30">
+                      <AvatarImage src={profile?.avatar_url || undefined} alt={profile?.name || "User"} />
+                      <AvatarFallback className="bg-primary/20 text-primary text-xs">
+                        {profile?.name?.charAt(0)?.toUpperCase() || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="hidden xl:inline">{profile?.name || "Dashboard"}</span>
                     <ChevronDown className="w-4 h-4" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48 bg-card border-border">
@@ -167,9 +173,14 @@ const Header = () => {
                   <Link
                     to="/visitor/dashboard"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-2 px-4 py-3 rounded-lg font-medium text-primary bg-primary/10"
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg font-medium text-primary bg-primary/10"
                   >
-                    <User className="w-5 h-5" />
+                    <Avatar className="w-8 h-8 border border-primary/30">
+                      <AvatarImage src={profile?.avatar_url || undefined} alt={profile?.name || "User"} />
+                      <AvatarFallback className="bg-primary/20 text-primary text-sm">
+                        {profile?.name?.charAt(0)?.toUpperCase() || "U"}
+                      </AvatarFallback>
+                    </Avatar>
                     My Dashboard
                   </Link>
                   <button
