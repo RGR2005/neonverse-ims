@@ -39,7 +39,8 @@ interface FormSubmission {
 
 interface FranchiseApplication {
   id: string;
-  name: string;
+  institution_name: string;
+  owner_name: string;
   city: string;
   state: string;
   status: string;
@@ -438,7 +439,7 @@ const VisitorDashboard = () => {
                               <Building2 className="w-5 h-5 text-secondary" />
                             </div>
                             <div>
-                              <p className="font-medium text-foreground">{app.city}, {app.state}</p>
+                              <p className="font-medium text-foreground">{app.institution_name || `${app.city}, ${app.state}`}</p>
                               <p className="text-xs text-muted-foreground">
                                 Applied {new Date(app.created_at).toLocaleDateString('en-US', { 
                                   month: 'short', 
