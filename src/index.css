@@ -6,6 +6,74 @@
 
 @layer base {
   :root {
+    /* Light Theme - Clean Professional */
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    /* Cyan Primary */
+    --primary: 183 100% 35%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Purple Secondary */
+    --secondary: 270 60% 50%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 270 60% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    /* Pink Destructive */
+    --destructive: 338 80% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Green Success */
+    --success: 150 80% 35%;
+    --success-foreground: 0 0% 100%;
+
+    /* Orange Warning */
+    --warning: 18 90% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 183 100% 35%;
+
+    --radius: 1rem;
+
+    /* Glass Effects - Light */
+    --glass-bg: rgba(255, 255, 255, 0.8);
+    --glass-border: rgba(0, 0, 0, 0.08);
+    --glass-blur: 20px;
+
+    /* Glow - Subtle for light */
+    --glow-cyan: 0 0 20px rgba(0, 180, 200, 0.25);
+    --glow-purple: 0 0 20px rgba(139, 92, 246, 0.25);
+    --glow-pink: 0 0 20px rgba(236, 72, 153, 0.25);
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(183 100% 35%) 0%, hsl(270 60% 50%) 100%);
+    --gradient-dark: linear-gradient(180deg, hsl(210 40% 98%) 0%, hsl(210 40% 96%) 100%);
+    --gradient-glass: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%);
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 183 100% 35%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 270 60% 50%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 183 100% 35%;
+  }
+
+  .dark {
     /* NEONVERSE Dark Theme */
     --background: 240 20% 4%;
     --foreground: 0 0% 100%;
@@ -46,8 +114,6 @@
     --input: 240 15% 15%;
     --ring: 183 100% 50%;
 
-    --radius: 1rem;
-
     /* Glass Effects */
     --glass-bg: rgba(255, 255, 255, 0.03);
     --glass-border: rgba(255, 255, 255, 0.08);
@@ -72,10 +138,6 @@
     --sidebar-border: 240 15% 20%;
     --sidebar-ring: 183 100% 50%;
   }
-
-  .dark {
-    /* Same as root - dark by default */
-  }
 }
 
 @layer base {
@@ -89,8 +151,12 @@
 
   body {
     @apply bg-background text-foreground font-body antialiased;
-    background: linear-gradient(180deg, hsl(240 20% 4%) 0%, hsl(240 20% 6%) 100%);
     min-height: 100vh;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .dark body {
+    background: linear-gradient(180deg, hsl(240 20% 4%) 0%, hsl(240 20% 6%) 100%);
   }
 
   ::selection {
@@ -100,20 +166,29 @@
 }
 
 @layer components {
-  /* Glassmorphism Card */
+  /* Glassmorphism Card - Theme Aware */
   .glass-card {
-    @apply relative overflow-hidden rounded-2xl;
-    background: linear-gradient(135deg, rgba(26, 26, 46, 0.8) 0%, rgba(18, 18, 26, 0.9) 100%);
+    @apply relative overflow-hidden rounded-2xl bg-card;
     backdrop-filter: blur(20px);
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+  }
+
+  .dark .glass-card {
+    background: linear-gradient(135deg, rgba(26, 26, 46, 0.8) 0%, rgba(18, 18, 26, 0.9) 100%);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-    transition: all 0.3s ease;
   }
 
   .glass-card:hover {
     border-color: hsl(var(--primary) / 0.5);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), var(--glow-cyan);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), var(--glow-cyan);
     transform: translateY(-4px);
+  }
+
+  .dark .glass-card:hover {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), var(--glow-cyan);
   }
 
   /* Neon Button */
